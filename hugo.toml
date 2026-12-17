@@ -1,0 +1,6 @@
+# 主题自身的兼容性声明（与 theme.toml 的 min_version 保持一致）
+[module]
+  [module.hugoVersion]
+    extended = false
+    min = "0.158.0"
+    max = ""

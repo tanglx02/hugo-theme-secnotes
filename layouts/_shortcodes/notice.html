@@ -1,0 +1,6 @@
+{{- $type := .Get "type" | default "info" -}}
+{{- if not (in (slice "info" "warn" "success") $type) -}}{{- $type = "info" -}}{{- end -}}
+<div class="notice notice--{{ $type }}" role="note">
+  {{- with .Get "title" }}<span class="notice__title">{{ . }}</span>{{ end }}
+  <div class="notice__body">{{ .Inner | .Page.RenderString }}</div>
+</div>

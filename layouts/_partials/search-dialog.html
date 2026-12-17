@@ -1,0 +1,9 @@
+<dialog class="search-dialog" id="searchDialog" aria-label="{{ i18n "search_articles" }}">
+  <form class="search-form" role="search" id="searchForm">
+    <input type="search" id="searchInput" name="q" placeholder="{{ i18n "search_placeholder" }}" aria-label="{{ i18n "search_keyword" }}" autocomplete="off" spellcheck="false">
+    <button type="button" class="close" id="searchClose" aria-label="{{ i18n "close" }}">{{ i18n "esc" }}</button>
+  </form>
+  <p class="search-hint" id="searchHint">{{ i18n "search_hint" }}</p>
+  <ul class="search-results" id="searchResults" aria-live="polite" hidden></ul>
+  <p class="search-empty" id="searchEmpty" hidden></p>
+</dialog>

@@ -1,0 +1,54 @@
+{{- $p := .page -}}
+{{- $i := .index | default 0 -}}
+{{- $level := .level | default "h3" -}}
+{{- $cfg := partial "config.html" $p -}}
+{{- $rt := partial "reading-time.html" $p -}}
+{{- $style := $p.Params.cover_style | default (printf "c%d" (add (mod $i 4) 1)) -}}
+{{- $text := $p.Params.cover_text | default (printf "%02d" (add $i 1)) -}}
+{{- $cover := $p.Params.cover -}}
+{{- $author := $p.Params.author | default $cfg.profile.name -}}
+<article class="post">
+  <a class="thumb {{ $style }}" href="{{ $p.RelPermalink }}" aria-label="{{ $p.LinkTitle }}">
+    {{- if $cover -}}
+    <img src="{{ $cover | relURL }}" alt="" width="140" height="180" loading="lazy">
+    {{- else -}}
+    <span aria-hidden="true">{{ $text }}</span>
+    {{- end -}}
+  </a>
+  <div class="body">
+    <div class="top">
+      {{- if eq $level "h2" }}
+      <h2 class="ptitle"><a href="{{ $p.RelPermalink }}">{{ $p.LinkTitle }}</a></h2>
+      {{- else }}
+      <h3 class="ptitle"><a href="{{ $p.RelPermalink }}">{{ $p.LinkTitle }}</a></h3>
+      {{- end }}
+      <div class="pmeta">
+        {{- with $author }}<span class="nickname">@{{ . }}</span><span class="dot" aria-hidden="true">·</span>{{ end -}}
+        <time datetime="{{ $p.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $p.Date.Format "2006-01-02" }}</time>
+        <span class="dot" aria-hidden="true">·</span><span>{{ i18n "min_read" (dict "Count" $rt) }}</span>
+      </div>
+      <p class="excerpt">{{ with $p.Description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 120 }}{{ end }}</p>
+    </div>
+    <div class="pfoot">
+      <div class="pstats">
+        {{- with $p.Params.views }}
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span class="sr-only">{{ i18n "views" }}</span>{{ . }}</span>
+        {{- end }}
+        {{- with $p.Params.comment_count }}
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span class="sr-only">{{ i18n "comments" }}</span>{{ . }}</span>
+        {{- end }}
+        {{- with $p.Params.likes }}
+        <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg><span class="sr-only">{{ i18n "likes" }}</span>{{ . }}</span>
+        {{- end }}
+      </div>
+      <div class="pcats">
+        {{- if $p.Params.pinned }}
+        <span class="top-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1.2 3.2-1 5-2.4 6.6C8.3 10 7.5 11.6 7.5 13.4a4.5 4.5 0 0 0 9 0c0-1.7-.8-2.6-1.3-4.3.9.3 2 1.3 2.4 2.9 1.2-1.6.9-4-1-6C15.5 5 13.6 3.8 12 2Z"/></svg>{{ i18n "pinned" }}</span>
+        {{- end }}
+        {{- range first 1 ($p.GetTerms "categories") }}
+        <a class="cat-badge" href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+</article>

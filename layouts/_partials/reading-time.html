@@ -1,0 +1,8 @@
+{{- /* 阅读时长（分钟）：按正文字符数 / 每分钟字符数，向上取整，最少 1 分钟 */ -}}
+{{- $chars := .Content | plainify | strings.RuneCount -}}
+{{- $per := 400 -}}
+{{- with site.Params.reading -}}{{- with index . "charsperminute" -}}{{- $per = int . -}}{{- end -}}{{- end -}}
+{{- if lt $per 1 -}}{{- $per = 400 -}}{{- end -}}
+{{- $min := int (math.Ceil (div (float $chars) (float $per))) -}}
+{{- if lt $min 1 -}}{{- $min = 1 -}}{{- end -}}
+{{- return $min -}}

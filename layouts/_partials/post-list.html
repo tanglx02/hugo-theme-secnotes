@@ -1,0 +1,11 @@
+{{- $pages := .pages -}}
+{{- $level := .level | default "h3" -}}
+{{- if $pages -}}
+<div class="posts">
+  {{- range $i, $p := $pages }}
+  {{ partial "post-row.html" (dict "page" $p "index" $i "level" $level) }}
+  {{- end }}
+</div>
+{{- else -}}
+<p class="empty-state">{{ i18n "no_posts" }}</p>
+{{- end -}}

@@ -1,0 +1,7 @@
+# 统一行尾，避免 Windows 提交把模板 / CSS 变成 CRLF
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary

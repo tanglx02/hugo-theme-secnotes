@@ -1,0 +1,90 @@
+{{ define "main" }}
+  {{- $cfg := partial "config.html" . -}}
+  {{- $isPost := in $cfg.sections .Section -}}
+  {{- $rt := partial "reading-time.html" . -}}
+  {{- $tocOn := and $cfg.tocEnabled (ne .Params.toc false) -}}
+  {{- $hasToc := and $tocOn (in .TableOfContents "<a href") -}}
+  {{- $author := .Params.author | default $cfg.profile.name -}}
+  {{- if $isPost }}
+  <div class="reading-progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <section class="post-hero{{ if .Params.cover }} post-hero--img{{ end }}"{{ with .Params.cover }} style="background-image:url('{{ . | relURL }}')"{{ end }}>
+    <header>
+      {{- $cats := .GetTerms "categories" }}
+      <p class="hero-eyebrow">{{ range $i, $t := first 1 $cats }}{{ if $i }} · {{ end }}{{ $t.LinkTitle }}{{ end }}{{ with $cats }} · {{ end }}{{ i18n "min_read" (dict "Count" $rt) }}</p>
+      <h1>{{ .Title }}</h1>
+    </header>
+  </section>
+  <div class="wrap">
+    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ end }}">
+      <div>
+        <article class="article">
+          <div class="author-row">
+            <div class="who">
+              {{- with $cfg.profile.avatarImage }}
+              <img class="avatar" src="{{ . }}" alt="" width="42" height="42" loading="lazy">
+              {{- else }}
+              <span class="avatar" aria-hidden="true">{{ $cfg.profile.avatar | default "🧑‍💻" }}</span>
+              {{- end }}
+              <div>
+                <div class="name">{{ $author | default site.Title }}</div>
+                <div class="meta">{{ i18n "published_on" (dict "Date" (.Date.Format "2006-01-02")) }}{{ with .Params.views }}<i>/</i>{{ i18n "read_count" (dict "Count" .) }}{{ end }}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="act" id="like-btn" aria-label="{{ i18n "like" }}" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg>
+                <span class="n" id="like-n">{{ .Params.likes | default 0 }}</span>
+              </button>
+              {{- if $cfg.commentsEnabled }}
+              <a class="act" href="#comments" aria-label="{{ i18n "comments" }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+                <span class="n">{{ .Params.comment_count | default 0 }}</span>
+              </a>
+              {{- end }}
+              <button type="button" class="act" id="share-btn" aria-label="{{ i18n "share" }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 16V4m0 0L8 8m4-4 4 4"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="prose">{{ .Content }}</div>
+
+          {{- with .GetTerms "tags" }}
+          <div class="post-tags" aria-label="{{ i18n "tags_label" }}">
+            {{- range . }}
+            <a class="chip" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>
+            {{- end }}
+          </div>
+          {{- end }}
+
+          {{- if or .PrevInSection .NextInSection }}
+          <nav class="prevnext" aria-label="{{ i18n "prev_next" }}">
+            {{- with .PrevInSection }}
+            <a class="card" href="{{ .RelPermalink }}"><small>{{ i18n "prev_post" }}</small><strong>{{ .LinkTitle }}</strong></a>
+            {{- else }}<span></span>{{ end }}
+            {{- with .NextInSection }}
+            <a class="card next" href="{{ .RelPermalink }}"><small>{{ i18n "next_post" }}</small><strong>{{ .LinkTitle }}</strong></a>
+            {{- end }}
+          </nav>
+          {{- end }}
+
+          {{- if $cfg.commentsEnabled }}
+          <div class="card comment-slot" id="comments" role="status">{{ $cfg.commentsNote }}</div>
+          {{- end }}
+        </article>
+      </div>
+      {{- if $hasToc }}{{ partial "toc.html" . }}{{ end }}
+    </div>
+  </div>
+  {{- else }}
+  <div class="wrap">
+    <div class="page-head">
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}<p>{{ . }}</p>{{ end }}
+    </div>
+    <article class="article article--page">
+      <div class="prose">{{ .Content }}</div>
+    </article>
+  </div>
+  {{- end }}
+{{ end }}

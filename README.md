@@ -1,0 +1,806 @@
+# SecNotes
+
+[![Hugo](https://img.shields.io/badge/Hugo-%E2%89%A5%200.158.0-FF4088?logo=hugo&logoColor=white)](https://gohugo.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+一款清爽的 **Halo 风格** Hugo 博客主题：顶部横幅插画 + 左图右文文章列表 + 侧栏个人卡 / 热门文章 / 标签云，带明暗双主题、客户端搜索与阅读体验细节。
+
+> 设计灵感来自 Halo 官网与默认主题 Earth 的排版语言，视觉在原创原型 `13-halo-pro` 上定稿；主题内所有插画、图标均为原创内联 SVG，无第三方字体与 CDN 依赖。
+
+| 亮色 | 暗色 |
+| --- | --- |
+| ![首页 · 亮色](images/01-home-light.png) | ![首页 · 暗色](images/02-home-dark.png) |
+
+<details>
+<summary>更多截图（文章页 / 列表页 / 移动端）</summary>
+
+| 文章页 | 列表页 |
+| --- | --- |
+| ![文章页](images/03-article.png) | ![列表页](images/04-list.png) |
+
+![移动端首页](images/05-mobile.png)
+
+</details>
+
+<details>
+<summary>目录与常见任务速查</summary>
+
+**上手**
+
+- [特性](#特性)
+- [环境要求](#环境要求)
+- [第一次用 Hugo？](#第一次用-hugo)
+- [快速开始](#快速开始)
+- [部署](#部署)
+
+**配置与写作**
+
+- [完整配置参考](#完整配置参考)
+- [Front Matter 字段](#front-matter-字段)
+- [内容组织与菜单](#内容组织与菜单)
+- [短代码](#短代码)
+- [日常写作工作流](#日常写作工作流)
+
+**设计入深**
+
+- [设计系统](#设计系统)
+- [自定义主题](#自定义主题)
+- [升级主题](#升级主题)
+- [浏览器兼容性](#浏览器兼容性)
+
+**维护与排错**
+
+- [exampleSite 与本地开发](#examplesite-与本地开发)
+- [测试与 CI](#测试与-ci)
+- [常见问题](#常见问题)
+- [更新日志](#更新日志)
+- [已知限制](#已知限制)
+- [反馈与贡献](#反馈与贡献)
+- [许可证](#许可证)
+
+**我想…… → 看这一节**
+
+| 我想…… | 看这一节 |
+| --- | --- |
+| 完全没用过 Hugo | [第一次用 Hugo？](#第一次用-hugo) |
+| 三分钟把主题跑起来 | [快速开始](#快速开始) |
+| 改站点标题 / 菜单 / 头像 / 简介 | [完整配置参考](#完整配置参考) |
+| 写一篇新文章 | [日常写作工作流](#日常写作工作流) |
+| 不想让某篇文章显示目录 | [Front Matter 字段](#front-matter-字段) |
+| 让搜索工作 | [完整配置参考](#完整配置参考) 的 `[outputs]` |
+| 改配色 | [自定义主题](#自定义主题) |
+| 部署到 GitHub Pages | [部署](#部署) |
+| 报错了看不懂 | [常见问题](#常见问题) |
+
+</details>
+
+---
+
+## 特性
+
+1. **首页**：横幅插画（原创内联 SVG）+「最新文章」筛选 chips + 左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
+2. **文章页**：渐变（或自定义 cover 图）头图、阅读进度条、作者行、正文、斜体感标签行、上一篇 / 下一篇、评论占位；右侧粘性目录随滚动高亮。
+3. **列表页 / 分类与标签**：`/posts/`（或 `content/posts/_index.md` 的标题）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式。
+4. **明暗双主题**：右上角太阳 / 月亮按钮切换；首次访问跟随系统偏好（`params.appearance.colorScheme` 可改为固定 `light` / `dark`）；选择写入 `localStorage` 的 `theme` 键。
+5. **客户端搜索**：`/` 键或顶栏搜索按钮打开；读取构建期生成的 `/index.json`，按标题 / 摘要 / 标签 / 分类做包含匹配；空结果与索引不可用都有文案提示。**需要 `[outputs] home` 包含 `JSON`**（见配置）。
+6. **阅读体验**：按正文字符数估算阅读时长（默认 400 字/分钟，可配）；长文自动生成目录（`h2`/`h3`，可在单页用 `toc: false` 关闭）；代码块带语言标签与复制按钮；`/` 快捷键唤起搜索；移动端导航抽屉支持 Esc 关闭；回到顶部。
+7. **i18n**：内置 `zh-cn` 与 `en` 两份文案；界面文案全部走 `i18n/`，新增语言只需复制一份 TOML 并保持 key 一致。
+8. **响应式**：≥1024 三栏（主内容 + 288px 侧栏）；768–1023 单栏并隐藏侧栏；≤767 折叠导航、缩略图 100×120、隐藏摘要。
+9. **无障碍与偏好**：跳转正文链接、语义地标、`aria-current`、可见 `:focus-visible`、`prefers-reduced-motion`、`prefers-contrast: more`、`forced-colors`、`prefers-reduced-transparency` 均有对应规则。
+10. **零前端依赖**：没有 jQuery、没有 Google Fonts、没有外部图片；样式与脚本由 Hugo Pipes 合并、压缩并带内容指纹 + SRI。
+
+## 环境要求
+
+| 项目 | 要求 |
+| --- | --- |
+| Hugo | **≥ 0.158.0**（现代模板系统 `layouts/*.html` + `layouts/_partials/` + `Language.Locale` API） |
+| Hugo Extended | **不需要**（主题只使用原生 CSS，不编译 Sass） |
+| 已测试版本 | `v0.172.3`（日常开发）、`v0.158.0`（最低版本回归） |
+| 运行时依赖 | 无。主题不引入任何外部 CDN / 第三方脚本 |
+
+> `theme.toml` 与 `hugo.toml` 里的 `min_version = "0.158.0"` 会在低于该版本时直接报错，而不是悄悄产出坏页面。
+
+## 第一次用 Hugo？
+
+> 已经用过 Hugo 的读者可以跳到 [快速开始](#快速开始)。
+
+**Hugo 是什么？** 一个用 Go 写的静态网站生成器：你把 Markdown 文件放在 `content/`，Hugo 把它们套进主题模板，生成一堆 HTML / CSS / JS 到 `public/`，把这个目录丢给任何静态托管就能上线。主题就是「一套模板 + 样式 + 资源」。
+
+**1. 安装 Hugo**（任选一种，装完都执行 `hugo version` 确认能看到版本号且 ≥ 0.158.0）
+
+```bash
+# Windows（任选其一）
+winget install Hugo.Hugo
+scoop install hugo
+
+# macOS
+brew install hugo
+
+# Linux（snap）
+sudo snap install hugo
+```
+
+**2. 站点目录长什么样？**（这是你以后每天打交道的地方）
+
+```text
+my-blog/
+├── hugo.toml              # 站点配置（最重要，全部配置都在这里）
+├── content/               # 你写的所有 Markdown
+│   ├── posts/             # 「文章」这个 section（列表、分类都会读它）
+│   │   ├── _index.md      # /posts/ 列表页的标题与描述
+│   │   └── my-post.md
+│   ├── about.md           # 「关于」独立页（/about/）
+│   ├── categories/_index.md   # 分类页标题
+│   └── tags/_index.md         # 标签页标题
+├── themes/
+│   └── hugo-theme-secnotes/   # 主题（就是本仓库）
+├── static/                # 你的图片、favicon 等原样复制的文件（可选）
+├── .gitignore
+└── public/                # 构建产物（不要提交进 git）
+```
+
+**3. 配置到底写在哪？——三类配置别搞混**
+
+| 类型 | 写在哪 | 谁定义的 | 例子 |
+| --- | --- | --- | --- |
+| Hugo 内置项 | `hugo.toml` **顶层** | Hugo 官方 | `baseURL`、`title`、`theme`、`[outputs]`、`[taxonomies]`、`[menus]` |
+| 主题参数 | `hugo.toml` 的 **`[params]`** 下 | 本主题 | `params.profile.bio`、`params.home.title`、`params.search.enabled` |
+| 文章字段 | 每个 `.md` 顶部的 Front Matter | Hugo + 本主题 | `title`、`date`、`tags`、`pinned`、`cover_text` |
+
+口诀：**顶层是 Hugo 的，`[params]` 下是主题的，`.md` 顶部是文章的。**
+
+**4. 预览与构建**
+
+| 命令 | 作用 |
+| --- | --- |
+| `hugo server -D` | 本地预览（`-D` = 把草稿也显示出来），默认 http://localhost:1313 |
+| `hugo server -D --port 1314` | 1313 端口被占用时换端口 |
+| `hugo` / `hugo --gc --minify` | 正式构建，输出到 `public/`（**不包含**草稿） |
+
+**5. 草稿的坑：为什么本地看得到、部署后消失了？**
+
+`hugo new` 生成的页面默认 `draft: true`。
+
+| 命令 | `draft: true` | `draft: false` |
+| --- | --- | --- |
+| `hugo server` | ❌ 看不到 | ✅ |
+| `hugo server -D` | ✅ | ✅ |
+| `hugo`（正式构建） | ❌ 不生成 | ✅ |
+
+**6. `.gitignore` 该忽略什么？**
+
+```gitignore
+public/
+resources/
+.hugo_build.lock
+hugo_stats.json
+```
+
+`public/` 是构建产物，随时能重新生成；`resources/` 是 Hugo 的资源处理缓存。用 git submodule 安装主题时，`.gitmodules` 和主题的 gitlink 是**应该提交**的。
+
+## 快速开始
+
+### 第 0 步：准备一个站点
+
+```bash
+hugo new site my-blog
+cd my-blog
+```
+
+### 第 1 步：安装主题（四选一）
+
+```bash
+# A. Git submodule（推荐：升级方便）
+git init
+git submodule add https://github.com/tanglx02/hugo-theme-secnotes.git themes/hugo-theme-secnotes
+
+# B. 直接克隆
+git clone https://github.com/tanglx02/hugo-theme-secnotes.git themes/hugo-theme-secnotes
+
+# C. 下载仓库 ZIP，解压后把目录放到 themes/hugo-theme-secnotes/
+```
+
+（D 方案 Hugo Modules 见 [升级主题](#升级主题)，需要 Go 环境。）
+
+> 主题目录名必须与 `hugo.toml` 中 `theme = "hugo-theme-secnotes"` 一致；如果把目录改名了，`theme` 的值也要跟着改。
+
+### 第 2 步：写入最小可用配置
+
+把站点根目录的 `hugo.toml` 整个替换成下面这份（把 `baseURL` 和 `title` 改成你的）：
+
+```toml
+# ---------- 站点基本信息（必改） ----------
+baseURL = "https://example.com/"     # 你的最终访问地址；子路径部署见「部署」一节
+title = "我的博客"
+theme = "hugo-theme-secnotes"
+defaultContentLanguage = "zh-cn"
+locale = "zh-CN"
+
+# ---------- ⚠️ 搜索依赖：漏了它首页 JSON 不会生成，搜索会提示索引不可用 ----------
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+# ---------- ⚠️ 筛选 chips / 标签云依赖这两个 taxonomy ----------
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+# ---------- 顶栏导航 ----------
+[menus]
+  [[menus.main]]
+    name = "文章"
+    pageRef = "/posts"
+    weight = 10
+  [[menus.main]]
+    name = "关于"
+    pageRef = "/about"
+    weight = 20
+```
+
+### 第 3 步：写第一篇文章
+
+```bash
+hugo new content posts/hello.md
+```
+
+把生成的 `content/posts/hello.md` 改成（注意把 `draft` 改成 `false` 才能被正式构建收录）：
+
+```markdown
+---
+title: "我的第一篇文章"
+date: 2025-11-18T09:00:00+08:00
+draft: false
+description: "这是列表里显示的一行摘要。"
+categories: ["随笔"]
+tags: ["开始"]
+---
+
+## 第一节
+
+正文写在这里，支持 **加粗**、`行内代码`、表格与代码块。
+```
+
+### 第 4 步：预览
+
+```bash
+hugo server
+```
+
+打开 <http://localhost:1313>，看到横幅、文章列表、侧栏就说明装好了。按 `Ctrl+C` 停止。
+
+构建正式产物：
+
+```bash
+hugo --gc --minify
+```
+
+产物在 `public/`。
+
+## 部署
+
+Hugo 站点是纯静态文件，任何静态托管都能放。
+
+1. **构建**：`hugo --gc --minify`，发布目录是 `public/`。
+2. **`baseURL` 必须写对**：
+   - 独立域名 / 根路径：`baseURL = "https://blog.yourdomain.com/"`
+   - 子路径（例如 GitHub Pages 项目站点）：`baseURL = "https://你的用户名.github.io/你的仓库名/"`
+   - 写错会出现「样式全丢 / 图片 404 / 搜索索引 404」。
+3. **托管**：
+   - **Netlify / Vercel / Cloudflare Pages**：构建命令 `hugo --gc --minify`，输出目录 `public`；
+   - **GitHub Pages**：在仓库里加 `.github/workflows/pages.yml`（见下方示例），仓库 Settings → Pages → Source 选 GitHub Actions。
+4. **上线检查清单**：
+   - [ ] 首页 200、CSS/JS 200（浏览器 Network 面板没有 404）
+   - [ ] 点一篇文章能打开、目录能跳转
+   - [ ] `/posts/`、`/categories/`、`/tags/` 可访问
+   - [ ] 搜索能搜到文章（`https://你的站点/index.json` 能打开）
+   - [ ] 手机宽度没有横向滚动条
+   - [ ] 文章不是 `draft: true`
+
+<details>
+<summary>GitHub Pages 示例 workflow（把 baseURL 改成你的地址后再用）</summary>
+
+```yaml
+# .github/workflows/pages.yml
+name: Deploy Hugo site to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.172.3'
+      - run: hugo --gc --minify
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+</details>
+
+## 完整配置参考
+
+下面是一份**单块可直接复制**的完整 `hugo.toml`（含注释与默认值）。不需要的段落删掉即可；没写的项使用括号里的默认值。
+
+```toml
+# ==========================================================================
+# 站点基本信息
+# ==========================================================================
+baseURL = "https://example.com/"     # 你的站点地址（子路径部署要带 /repo/）
+title = "SecNotes"
+theme = "hugo-theme-secnotes"
+defaultContentLanguage = "zh-cn"
+locale = "zh-CN"                     # <html lang> 与日期本地化用；带连字符，如 zh-CN / en-US
+
+# ********** ⚠️ 搜索必须：首页额外输出 JSON；漏了它搜索会提示索引不可用 **********
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+# ********** 分类 / 标签：主题的筛选 chips、侧栏标签云、标签页依赖 **********
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+# 每页文章数（首页与列表页都用它分页）
+[pagination]
+  pagerSize = 10                     # 示例站设为 4 便于演示分页
+
+[params]
+  description = "把每一次攻防，写成可复用的笔记。"   # 站点描述；横幅副标题缺省值、meta description 兜底
+  brandMark = "S"                    # 顶栏 / 页脚方形 Logo 文字（缺省取站点标题首字）
+  contentSections = ["posts"]        # 首页与列表聚合的 section；也可写成单个字符串 "posts"
+
+  # ---------- 首页横幅（params.home） ----------
+  [params.home]
+    banner = true                    # false 关闭横幅（首页仍保留无障碍 h1）
+    eyebrow = "SECNOTES · 安全札记"  # 眉标（缺省为站点标题）
+    title = "把每一次攻防，写成可复用的笔记"  # H1（缺省为站点标题）
+    subtitle = "一名安全工程师的技术笔记 · CTF / 内网渗透 / 应急响应"  # 缺省为 params.description
+
+  # ---------- 侧栏个人卡（params.profile） ----------
+  [params.profile]
+    name = "SecNotes"                # 缺省为站点标题
+    bio = "白天写代码，晚上写报告，偶尔打 CTF。"   # 缺省不显示简介
+    avatar = "🧑‍💻"                   # 无 avatarImage 时的字符 / emoji 头像
+    avatarImage = ""                 # 可选：图片地址（设置了就优先用图片）
+    visits = "9.6k"                  # 可选：手动填的访问数；留空（默认）则第三格显示标签数
+    github = "https://github.com/tanglx02"   # 可选：社交按钮；留空不显示
+    email = "tanglx@aliyun.com"              # 可选：邮件按钮；留空不显示
+
+  # ---------- 侧栏开关（params.sidebar） ----------
+  [params.sidebar]
+    profile = true                   # false 隐藏个人卡
+    hotPosts = true                  # false 隐藏热门文章
+    hotCount = 5                     # 热门文章条数，超出 1–12 会被截到边界
+    tags = true                      # false 隐藏标签云
+    tagCount = 12                    # 标签云最多显示几个，1–30
+
+  # ---------- 客户端搜索（params.search） ----------
+  [params.search]
+    enabled = true                   # false 隐藏顶栏搜索按钮与弹层（同时依赖 [outputs] JSON）
+
+  # ---------- 文章目录（params.toc） ----------
+  [params.toc]
+    enabled = true                   # false 全站关闭；单篇可用 Front Matter `toc: false` 覆盖
+
+  # ---------- 评论区占位（params.comments） ----------
+  [params.comments]
+    enabled = false                  # 默认关闭；true 时文章页显示一个评论占位框（不内置评论后端）
+    note = "评论区由第三方评论系统提供。"   # 占位框里的提示文案
+
+  # ---------- 阅读时长（params.reading） ----------
+  [params.reading]
+    charsPerMinute = 400             # 正文字符数 / 每分钟字符数，向上取整；≤0 会回退 400
+
+  # ---------- 配色（params.appearance） ----------
+  [params.appearance]
+    colorScheme = "auto"             # auto | light | dark；非法值回退 auto
+
+# ==========================================================================
+# 菜单
+# ==========================================================================
+[menus]
+  [[menus.main]]                     # 顶栏导航
+    name = "文章"
+    pageRef = "/posts"               # 指向内容页/分类页；也可以改用 url = "/posts/"
+    weight = 10
+  [[menus.main]]
+    name = "分类"
+    pageRef = "/categories"
+    weight = 20
+  [[menus.main]]
+    name = "标签"
+    pageRef = "/tags"
+    weight = 30
+  [[menus.main]]
+    name = "关于"
+    pageRef = "/about"
+    weight = 40
+
+  [[menus.footer]]                   # 页脚链接（留空时不显示导航，只保留版权）
+    name = "RSS"
+    url = "/index.xml"
+    weight = 10
+  [[menus.footer]]
+    name = "GitHub"
+    url = "https://github.com/tanglx02"
+    weight = 20
+  [[menus.footer]]
+    name = "关于"
+    pageRef = "/about"
+    weight = 30
+```
+
+**配置项行为速查**
+
+| 参数 | 类型 | 默认 | 非法 / 空值行为 |
+| --- | --- | --- | --- |
+| `params.brandMark` | string | 站点标题首字 | 空串回退站点标题首字 |
+| `params.contentSections` | string[] | `["posts"]` | 写成单个字符串会当作只含这一项的数组 |
+| `params.home.banner` | bool | `true` | 非布尔按 true 处理（TOML 里请写布尔） |
+| `params.home.title` 等 | string | 站点标题 / 站点描述 | 空串回退默认值 |
+| `params.profile.visits` | string | 空 | 空时个人卡第三格显示标签数 |
+| `params.sidebar.hotCount` | int | `5` | 小于 1 取 1，大于 12 取 12（非法字符串会导致构建报错，请填数字） |
+| `params.sidebar.tagCount` | int | `12` | 小于 1 取 1，大于 30 取 30 |
+| `params.search.enabled` | bool | `true` | 缺 `[outputs] home JSON` 时搜索弹层提示索引不可用 |
+| `params.toc.enabled` | bool | `true` | 单篇 `toc: false` 优先生效 |
+| `params.comments.enabled` | bool | `false` | 关闭时不输出按钮与占位框 |
+| `params.reading.charsPerMinute` | int | `400` | ≤0 回退 400 |
+| `params.appearance.colorScheme` | string | `auto` | 非 `light/dark/auto` 回退 `auto` |
+
+**最常用的三行改写**
+
+```toml
+# 只改站点标题、头像、简介
+title = "我的博客"
+[params.profile]
+  name = "你的名字"
+  bio = "一句话介绍自己"
+```
+
+## Front Matter 字段
+
+### 全量示例（复制后删掉不用的字段）
+
+```markdown
+---
+title: "一次内网渗透中的信息收集复盘"
+date: 2025-11-18T09:00:00+08:00
+draft: false
+slug: ""                 # 可选：自定义 URL 片段；留空用文件名（推荐文件名用英文连字符）
+description: "列表里显示的摘要，也会作为 meta description。"   # 留空则取正文自动摘要
+author: "陈默"           # 留空则用 params.profile.name，再兜底站点标题
+categories: ["内网渗透"]
+tags: ["内网", "复盘", "信息收集"]
+
+# ---- 可选展示数据：主题不会自动统计，只是把 Front Matter 里的数字展示出来 ----
+views: 359               # 列表 / 文章页「N 阅读」，也用于热门文章排序
+likes: 6                 # 点赞数初始值
+comment_count: 1         # 评论数展示值
+pinned: true             # true：列表项显示红色 TOP 徽章
+
+# ---- 封面：cover 留空时用渐变占位图 ----
+cover: ""                # 可选：封面/头图地址（如 /images/cover.jpg 或 https://…）
+cover_text: "0x01"       # cover 留空时缩略图上的短文字
+cover_style: "c1"        # 渐变配色 c1–c5（缺省按列表顺序轮换 c1–c4）
+
+# ---- 目录 ----
+toc: true                # false 关闭本页右侧目录（文章页自动居中加宽）
+---
+```
+
+### 最小示例（只要这些也能跑）
+
+```markdown
+---
+title: "我的第一篇文章"
+date: 2025-11-18
+draft: false
+---
+```
+
+写正文即可。缺省的 `description` 会用正文自动摘要，缺省的 `categories` / `tags` 不会显示对应的徽章与标签行。
+
+### 字段速查
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `title` | string | 文件名 | 标题 |
+| `date` | datetime | — | 排序与展示日期 |
+| `draft` | bool | `true`（`hugo new` 生成） | `true` 不会被正式构建收录 |
+| `slug` | string | 文件名 | 自定义 URL 片段 |
+| `description` | string | 正文摘要 | 列表摘要 / meta description |
+| `author` | string | `params.profile.name` | 展示作者名 |
+| `categories` | string[] | — | 对应 `categories` taxonomy；列表项显示第一个分类徽章 |
+| `tags` | string[] | — | 对应 `tags` taxonomy；文章页底部显示标签行 |
+| `views` / `likes` / `comment_count` | int | 不显示 | 纯 Front Matter 展示值；缺省整项省略（不显示 0） |
+| `pinned` | bool | `false` | `true` 显示 `TOP` 徽章 |
+| `cover` | string | 空 | 封面 / 头图图片地址；留空用渐变占位 |
+| `cover_text` | string | `01`、`02`… | 占位缩略图文字 |
+| `cover_style` | string | 按列表序号轮换 | `c1`–`c5` |
+| `toc` | bool | `true` | `false` 关闭本页目录 |
+
+## 内容组织与菜单
+
+- **文章**放 `content/posts/`，属于 `posts` section（`params.contentSections` 默认值）。想加一个「笔记」板块：
+
+  ```text
+  content/notes/_index.md      → /notes/ 列表页（复用主题列表模板）
+  content/notes/my-note.md     → /notes/my-note/
+  ```
+
+  然后在 `hugo.toml` 里：
+
+  ```toml
+  [params]
+    contentSections = ["posts", "notes"]
+  ```
+
+  首页和列表就会同时聚合两个 section；菜单里再加一个 `pageRef = "/notes"` 即可。
+- **独立页**：`content/about.md` → `/about/`。它使用主题的「普通页面」布局（页头 + 宽 860px 的正文卡片，无渐变头图、无目录）。
+- **列表页标题与描述**：写在各 section 的 `_index.md`（如 `content/posts/_index.md` 的 `title: "文章归档"`）。
+- **分类页 / 标签页标题**：写 `content/categories/_index.md` 与 `content/tags/_index.md`。
+- **菜单**：顶栏 `[[menus.main]]`、页脚 `[[menus.footer]]`；`pageRef` 指向内容路径，`url` 直接写地址（外链、`/index.xml` 等）。
+- **首页**：`content/_index.md` 的 `description` 会在缺少 `params.description` 时作为兜底。
+
+## 短代码
+
+主题内置一个 `notice` 提示块（`layouts/_shortcodes/notice.html`）：
+
+```markdown
+{{< notice type="warn" title="一个小提醒" >}}
+扫描之前先和客户确认时间窗口与限速。
+{{< /notice >}}
+```
+
+- `type`：`info`（默认，蓝）、`warn`（黄）、`success`（绿）；其他值回退 `info`。
+- `title`：可选标题；正文用 Markdown 写法，会被渲染。
+- 未知参数不会导致构建失败。
+
+## 日常写作工作流
+
+1. 新建：`hugo new content posts/my-new-post.md`（套用 `archetypes/posts.md` 的字段模板）。
+2. 写正文，把 `draft` 保持 `true`；本地 `hugo server -D` 边看边改。
+3. 写完把 `draft` 改 `false`，本地 `hugo server` 再确认一次。
+4. 提交并推送；部署平台构建 `hugo --gc --minify`。
+5. 想在列表里看到摘要：填 `description`；想用渐变封面：填 `cover_text` 与 `cover_style`；想用图片封面：填 `cover`。
+
+## 设计系统
+
+**字体**：纯系统字体栈（`PingFang SC` / `Microsoft YaHei` / `Segoe UI` 等），零 webfont 请求；标题加粗，正文 16px / 1.75 行高，文章正文 17px / 1.85。
+
+**配色（CSS 变量，亮 / 暗两套）**
+
+| 变量 | 亮色 | 暗色 | 用途 |
+| --- | --- | --- | --- |
+| `--bg` | `#F6F7FB` | `#0B1220` | 页面底色 |
+| `--surface` | `#FFFFFF` | `#141C2F` | 卡片 |
+| `--text` / `--text-2` | `#141826` / `#3D4458` | `#F1F5F9` / `#CBD5E1` | 正文 |
+| `--muted` | `#6B7280` | `#94A3B8` | 次要文字 |
+| `--border` | `#E6E8F0` | `#26304A` | 分隔线 / 边框 |
+| `--accent` | `#2563EB` | `#7FA3FF` | 强调 / 链接 / 选中 |
+| `--grad` | `linear-gradient(100deg,#4A8CFF,#6C5CE7)` | 同左 | 品牌标记、进度条、下划线 |
+
+**尺寸**：容器 1280px；侧栏 288px；卡片圆角 16px；缩略图 140×180（≤767 时 100×120）；横幅 300px（≤1023 240px，≤767 200px）；文章头图 320px（≤767 240px）。
+
+**断点**：`1024px`（三栏变单栏、隐藏侧栏与目录）、`767px`（折叠导航、缩小缩略图、隐藏摘要）。
+
+**动效**：卡片与缩略图 hover 位移 / 缩放 0.35–0.45s；`prefers-reduced-motion: reduce` 下全部取消位移。
+
+## 自定义主题
+
+1. **改颜色 / 圆角 / 阴影**：把 `themes/hugo-theme-secnotes/assets/css/main.css` 复制到你站点的 `assets/css/main.css`（Hugo 会优先用站点的同名资源），只改文件开头的 `:root` 与 `html[data-theme="dark"]` 变量即可。或者在自己的 `layouts/_partials/head.html` 里追加一段 `<style>` 覆盖变量（更轻，但升级主题时要手动对照）。
+2. **覆盖任意模板 / partial**：Hugo 的模板查找是「站点优先于主题」。例如想加自己的横幅，复制 `themes/hugo-theme-secnotes/layouts/_partials/banner.html` 到 `layouts/_partials/banner.html` 再改。
+3. **加自定义 CSS**：站点 `assets/css/main.css` 里在文件末尾追加规则即可；不想复制整份的话，可以在 `layouts/_partials/head.html` 覆盖版里多引一个 `<link rel="stylesheet" href="{{ "custom.css" | relURL }}">` 并把 `custom.css` 放 `static/css/custom.css`（或 `static/custom.css`）。
+4. **改文案 / 加语言**：复制 `themes/hugo-theme-secnotes/i18n/zh-cn.toml` 到站点 `i18n/zh-cn.toml`，改对应 key 即可覆盖；加英文以外的语言时保持 key 与中英文文件一致。
+5. **换短代码样式**：覆盖 `layouts/_shortcodes/notice.html` 或直接改站点 CSS 的 `.notice` 规则。
+
+## 升级主题
+
+| 安装方式 | 升级命令 |
+| --- | --- |
+| Git submodule | `git submodule update --remote themes/hugo-theme-secnotes` |
+| 直接 clone | `cd themes/hugo-theme-secnotes && git pull` |
+| ZIP | 重新下载并覆盖到 `themes/hugo-theme-secnotes/`（别覆盖站点自己的 `hugo.toml`） |
+| Hugo Modules | `hugo mod get -u github.com/tanglx02/hugo-theme-secnotes` |
+
+升级后建议跑一遍 `hugo server`，检查首页、文章页与搜索是否正常。
+
+## 浏览器兼容性
+
+- 面向现代浏览器：Chrome / Edge / Firefox / Safari 的近两年版本（依赖 `<dialog>`、`:focus-visible`、CSS 自定义属性、`clamp()`）。
+- `backdrop-filter` 已同时写 `-webkit-` 前缀；`prefers-reduced-transparency: reduce` 时顶栏退化为不透明。
+- IE 不支持。
+
+## exampleSite 与本地开发
+
+`exampleSite/` 是一个可运行的完整演示站（7 篇文章 + 关于页 + 分类 / 标签 + 边界文章：超长标题、缺统计字段、长链接、表格、代码块、`notice` 短代码、无目录文章）。
+
+```bash
+# 在主题根目录执行；注意 --themesDir 相对 --source 解析，exampleSite 下要用 ../..
+hugo server --source exampleSite --themesDir ../.. --bind 127.0.0.1 --port 1313
+```
+
+正式构建示例站（输出到主题根 `_site/`，已加入 `.gitignore`）：
+
+```bash
+hugo build --source exampleSite --themesDir ../.. --cleanDestinationDir --gc --minify \
+  --destination ./_site --logLevel info
+```
+
+> `--themesDir ../..` 是相对 `--source`（exampleSite）解析的：往上一级是主题根，再往上是包含 `hugo-theme-secnotes/` 目录的工作目录。主题目录名必须等于 `theme = "hugo-theme-secnotes"`。
+
+## 测试与 CI
+
+本仓库没有提交 GitHub Actions workflow（因此 README 不放 CI 徽章）；以下命令可在本地重复验证：
+
+```bash
+# 1) 主题结构静态检查（技能自带脚本）
+python scripts/check_theme_structure.py .
+
+# 2) 真实 Hugo 构建（示例站）
+cd exampleSite && hugo build --source . --themesDir ../.. --cleanDestinationDir \
+  --gc --minify --destination ../_site --logLevel info
+
+# 3) 检查产物
+ls ../_site/index.html ../_site/index.json ../_site/sitemap.xml ../_site/404.html
+```
+
+**本次交付的实测记录**
+
+| 项目 | 结果 | 说明 |
+| --- | --- | --- |
+| 结构检查 `check_theme_structure.py .` | PASS：0 error / 0 warning | 新模板系统被正确识别；i18n keys 对齐 |
+| Hugo 构建（v0.172.3） | PASS：退出码 0，约 60+ 页面，含 `index.json` / `index.xml` / `sitemap.xml` / `404.html` | `--gc --minify` |
+| Hugo 构建（v0.158.0，最低声明版本） | 见 [常见问题](#常见问题) 下方的版本回归说明 | — |
+| 桌面 1440 截图（首页 / 文章 / 列表 / 关于 / 404 / 深色） | PASS | 无横向溢出（`scrollWidth 1425 ≤ 1440`） |
+| 手机 390 截图（首页 / 文章 / 列表） | PASS | `scrollWidth 375 ≤ 390` |
+| 交互（iframe 内驱动真实 DOM 事件） | PASS | 主题切换 + localStorage、搜索打开 / 有结果 / 无结果 / 关闭、移动导航展开 / Esc 关闭、点赞计数 +1、目录滚动高亮、代码复制反馈 |
+| 键盘 | 已检查焦点样式与 Tab 顺序（静态 + 手动） | 未做读屏软件实测 |
+| 跨版本最低版本 | 见下方“版本回归” | 使用官方 release binary 实跑 |
+
+> 说明：无头浏览器中 `navigator.clipboard` 需要用户手势 / 安全上下文，自动化脚本触发的点击可能走「复制失败」兜底提示；真实用户点击时优先走同步 `execCommand` 复制、失败再尝试 `navigator.clipboard`。
+
+## 常见问题
+
+**Q：报错 `module "hugo-theme-secnotes" not found`？**
+
+`theme = "hugo-theme-secnotes"` 与 `themes/` 下的目录名不一致（或主题没装进 `themes/`）。执行 `ls themes/` 核对目录名，保持两者一致。
+
+**Q：报错 `requires at least 0.158.0`（或 `unsupported Hugo version`）？**
+
+Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
+
+**Q：报错 `found no layout file for "HTML"`？**
+
+主题没装好或 `theme` 写错，检查 `themes/hugo-theme-secnotes/layouts/baseof.html` 是否存在。
+
+**Q：报错 `port 1313 already in use`？**
+
+换端口：`hugo server --port 1314`。
+
+**Q：构建成功但页面 404 / 文章不出现？**
+
+文章 `draft: true`。用 `hugo server -D` 预览，或在发布前改成 `draft: false`（也可以 `hugo undraft content/posts/xx.md`）。
+
+**Q：样式全丢 / 资源 404？**
+
+`baseURL` 与实际访问地址不一致，尤其是子路径部署（`https://user.github.io/repo/` 末尾的 `/repo/` 不能漏）。
+
+**Q：搜索总是提示「搜索索引不可用」？**
+
+检查 `hugo.toml` 是否有：
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+```
+
+构建后确认 `public/index.json` 存在。浏览器控制台（F12 → Network）里看 `/index.json` 是否 200。
+
+**Q：分类筛选 chips、标签云、/categories/ 页面不出现？**
+
+缺少 `[taxonomies]` 配置或文章没有 `categories` / `tags`。确认 `hugo.toml` 包含：
+
+```toml
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+```
+
+**Q：文章页右侧目录不显示？**
+
+1. 文章没有 `h2` / `h3` 标题（目录只收 h2–h3）；
+2. Front Matter 写了 `toc: false`；
+3. `params.toc.enabled = false`；
+4. 视口宽度 ≤1023（此时侧栏与目录整体隐藏）。
+
+**Q：列表为空、首页没有文章？**
+
+确认文章在 `content/posts/` 下（与 `params.contentSections` 默认值一致），或者把文章所在 section 加进 `contentSections`。也确认 `draft` 不是 `true`。
+
+**Q：修改了主题但页面没变化？**
+
+站点 `layouts/` 或 `assets/` 下有同名文件覆盖了主题（Hugo 站点优先），检查站点根目录是否有同名覆盖文件；或者浏览器缓存，强制刷新一次。
+
+**Q：图片封面 `cover` 怎么填？**
+
+填站内绝对路径（把图片放 `static/images/cover.jpg`，写 `cover: "/images/cover.jpg"`）或完整 `https://` 地址。不填则用 `cover_text` + `cover_style` 的渐变占位图。
+
+**Q：`views`、`likes`、`comment_count` 会自动统计吗？**
+
+不会。这是纯静态主题，没有后端；这三个数字来自你文章 Front Matter 的手写值，用于展示或「热门文章」排序（按 `views` 从高到低）。不填就整项省略，不会显示 0。
+
+**Q：评论框能直接评论吗？**
+
+不能。`params.comments.enabled = true` 只是显示一个占位说明框（文案可配 `params.comments.note`），本主题不内置评论后端；需要评论请自行接入 Giscus / utterances 等第三方并覆盖 `layouts/page.html` 里 `#comments` 区块。
+
+**Q：中文标题的 URL 是一长串百分号编码？**
+
+分类 / 标签的 term 名就是 URL 片段；文章请使用英文文件名（或设置 `slug`）来获得干净 URL。
+
+**报错原文对照表**
+
+| 终端 / 构建报错原文 | 原因 | 怎么办 |
+| --- | --- | --- |
+| `module "hugo-theme-secnotes" not found` | 目录名与 `theme` 不一致 / 未安装 | `ls themes/` 核对，改 `theme` 或目录名 |
+| `requires at least 0.158.0` / `unsupported Hugo version` | Hugo 太旧 | 升级 Hugo |
+| `found no layout file for "HTML" for kind "page"` | 主题目录不完整 | 重新安装完整主题 |
+| `port 1313 already in use` | 端口被占用 | `hugo server --port 1314` |
+| `Error: failed to load modules` | 主题目录不存在或路径错误 | 检查 `themes/` 与 `theme =` |
+| `template: ... executing ... can't evaluate field ...` | Hugo 版本低于主题要求，或站点覆盖模板过时 | 升级 Hugo 到 ≥0.158.0；更新覆盖的模板 |
+| 构建成功但页面 404 | 文章 `draft: true` | 改 `draft: false` 或 `hugo undraft` |
+| 构建成功但样式丢失 | `baseURL` 与实际地址（尤其子路径）不一致 | 修正 `hugo.toml` 的 `baseURL` |
+
+**版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
+
+## 更新日志
+
+### v1.0.0（2026-12-17）
+
+- 首个版本：Halo 风格首页（横幅 SVG、筛选 chips、左图右文列表、分页、侧栏个人卡 / 热门文章 / 标签云）、文章页（渐变头图、阅读进度、粘性目录、上下篇）、列表 / 分类 / 标签页、404、关于页。
+- 明暗双主题、客户端搜索（`index.json`）、代码复制、`notice` 短代码、阅读时长估算、i18n（zh-cn / en）。
+- 响应式、无障碍与用户偏好媒体查询：reduced-motion、reduced-transparency、contrast-more、forced-colors。
+- 修复：代码块语法类与封面渐变类的 `.c1` 命名冲突；移动端栅格被代码块撑宽；404 字号被覆盖。
+
+## 已知限制
+
+- **搜索**是纯客户端线性过滤（标题 / 摘要 / 标签 / 分类的包含匹配），适合几十到几百篇文章；不做分词、不做拼写纠错，最多展示前 8 条结果。索引只含摘要（最多约 180 字），不搜全文。
+- **统计与评论**：`views` / `likes` / `comment_count` 均为手写 Front Matter；评论只有占位框，没有评论后端。
+- **目录**默认只收 `h2`–`h3`（取决于站点 `[markup.tableOfContents]` 配置）；≤1023 宽度侧栏 / 目录隐藏。
+- **主题切换**只在首次加载时读系统偏好；页面打开期间系统切换深浅色不会自动跟随（手动点击按钮不受影响）。
+- **分类 / 标签 URL**：中文 term 会产生百分号编码的地址（Hugo 默认行为）。
+- **浏览器要求**：需要支持 `<dialog>` 的现代浏览器。
+- **RSS / sitemap** 使用 Hugo 内置输出。
+
+## 反馈与贡献
+
+- 仓库：<https://github.com/tanglx02/hugo-theme-secnotes>
+- 问题反馈：<https://github.com/tanglx02/hugo-theme-secnotes/issues>
+- 欢迎 fork 后提交 PR；改动模板 / 样式后请附上 `exampleSite` 构建与截图。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 tanglx02

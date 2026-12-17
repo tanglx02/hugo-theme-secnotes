@@ -1,0 +1,18 @@
+{{- $cfg := partial "config.html" . -}}
+<footer class="footer">
+  <div class="wrap row">
+    <div class="left">
+      <span class="brand-mark" aria-hidden="true">{{ $cfg.brandMark }}</span>
+      <span>© {{ now.Year }} {{ site.Title }}</span>
+    </div>
+    <nav class="links" aria-label="{{ i18n "footer_nav" }}">
+      {{- range site.Menus.footer }}
+      <a href="{{ .URL }}">{{ .Name }}</a>
+      {{- else }}
+      {{- with site.Home.OutputFormats.Get "rss" }}
+      <a href="{{ .RelPermalink }}">RSS</a>
+      {{- end }}
+      {{- end }}
+    </nav>
+  </div>
+</footer>

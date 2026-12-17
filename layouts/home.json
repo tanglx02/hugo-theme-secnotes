@@ -1,0 +1,15 @@
+{{- $cfg := partial "config.html" . -}}
+{{- $pages := where site.RegularPages "Section" "in" $cfg.sections -}}
+{{- $index := slice -}}
+{{- range $pages -}}
+  {{- $summary := .Description | default (.Summary | plainify | truncate 180) -}}
+  {{- $index = $index | append (dict
+    "title" .LinkTitle
+    "permalink" .RelPermalink
+    "summary" $summary
+    "tags" (.Params.tags | default slice)
+    "categories" (.Params.categories | default slice)
+    "date" (.Date.Format "2006-01-02")
+  ) -}}
+{{- end -}}
+{{- $index | jsonify -}}

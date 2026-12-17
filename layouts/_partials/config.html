@@ -1,0 +1,79 @@
+{{- /* 配置正规化入口：所有模板只从此处读取主题参数
+     注意：Hugo 会把 [params] 下的 key 统一转成小写，所以读取时一律使用小写 key。 */ -}}
+{{- $params := site.Params | default dict -}}
+{{- $profileRaw := $params.profile | default dict -}}
+{{- $sidebar := $params.sidebar | default dict -}}
+{{- $homeRaw := $params.home | default dict -}}
+{{- $appearance := $params.appearance | default dict -}}
+{{- $search := $params.search | default dict -}}
+{{- $comments := $params.comments | default dict -}}
+{{- $toc := $params.toc | default dict -}}
+
+{{- /* 布尔：缺省为 true；显式 false 才关闭 */ -}}
+{{- $searchEnabled := true -}}
+{{- if isset $search "enabled" -}}{{- $searchEnabled = index $search "enabled" -}}{{- end -}}
+{{- $sidebarProfile := true -}}
+{{- if isset $sidebar "profile" -}}{{- $sidebarProfile = index $sidebar "profile" -}}{{- end -}}
+{{- $sidebarHot := true -}}
+{{- if isset $sidebar "hotposts" -}}{{- $sidebarHot = index $sidebar "hotposts" -}}{{- end -}}
+{{- $sidebarTags := true -}}
+{{- if isset $sidebar "tags" -}}{{- $sidebarTags = index $sidebar "tags" -}}{{- end -}}
+{{- $homeBanner := true -}}
+{{- if isset $homeRaw "banner" -}}{{- $homeBanner = index $homeRaw "banner" -}}{{- end -}}
+{{- $tocEnabled := true -}}
+{{- if isset $toc "enabled" -}}{{- $tocEnabled = index $toc "enabled" -}}{{- end -}}
+{{- $commentsEnabled := false -}}
+{{- if isset $comments "enabled" -}}{{- $commentsEnabled = index $comments "enabled" -}}{{- end -}}
+
+{{- $hotCount := 5 -}}
+{{- with index $sidebar "hotcount" -}}{{- $hotCount = int . -}}{{- end -}}
+{{- if lt $hotCount 1 -}}{{- $hotCount = 1 -}}{{- end -}}
+{{- if gt $hotCount 12 -}}{{- $hotCount = 12 -}}{{- end -}}
+{{- $tagCount := 12 -}}
+{{- with index $sidebar "tagcount" -}}{{- $tagCount = int . -}}{{- end -}}
+{{- if lt $tagCount 1 -}}{{- $tagCount = 1 -}}{{- end -}}
+{{- if gt $tagCount 30 -}}{{- $tagCount = 30 -}}{{- end -}}
+
+{{- $sections := index $params "contentsections" | default (slice "posts") -}}
+{{- if not (reflect.IsSlice $sections) -}}{{- $sections = slice (printf "%v" $sections) -}}{{- end -}}
+
+{{- $colorScheme := "auto" -}}
+{{- with index $appearance "colorscheme" -}}
+  {{- $cs := lower (printf "%v" .) -}}
+  {{- if or (eq $cs "light") (eq $cs "dark") (eq $cs "auto") -}}{{- $colorScheme = $cs -}}{{- end -}}
+{{- end -}}
+
+{{- $profile := dict
+  "name" (index $profileRaw "name")
+  "bio" (index $profileRaw "bio")
+  "avatar" (index $profileRaw "avatar")
+  "avatarImage" (index $profileRaw "avatarimage")
+  "visits" (index $profileRaw "visits")
+  "github" (index $profileRaw "github")
+  "email" (index $profileRaw "email")
+-}}
+{{- $home := dict
+  "eyebrow" (index $homeRaw "eyebrow")
+  "title" (index $homeRaw "title")
+  "subtitle" (index $homeRaw "subtitle")
+-}}
+{{- $mark := index $params "brandmark" | default (substr site.Title 0 1) -}}
+
+{{- return (dict
+  "params" $params
+  "profile" $profile
+  "home" $home
+  "brandMark" $mark
+  "searchEnabled" $searchEnabled
+  "sidebarProfile" $sidebarProfile
+  "sidebarHot" $sidebarHot
+  "sidebarTags" $sidebarTags
+  "hotCount" $hotCount
+  "tagCount" $tagCount
+  "homeBanner" $homeBanner
+  "tocEnabled" $tocEnabled
+  "commentsEnabled" $commentsEnabled
+  "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))
+  "sections" $sections
+  "colorScheme" $colorScheme
+) -}}

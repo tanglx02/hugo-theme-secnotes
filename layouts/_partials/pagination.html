@@ -1,0 +1,16 @@
+{{- $pager := .pager -}}
+{{- if gt $pager.TotalPages 1 }}
+<nav class="pager" aria-label="{{ i18n "pagination" }}">
+  {{- if $pager.HasPrev }}
+  <a class="pg" href="{{ $pager.Prev.URL }}" rel="prev">← {{ i18n "prev_page" }}</a>
+  {{- else }}
+  <span class="pg disabled" aria-disabled="true">← {{ i18n "prev_page" }}</span>
+  {{- end }}
+  <span class="pages">{{ i18n "page_of" (dict "Current" $pager.PageNumber "Total" $pager.TotalPages) }}</span>
+  {{- if $pager.HasNext }}
+  <a class="pg" href="{{ $pager.Next.URL }}" rel="next">{{ i18n "next_page" }} →</a>
+  {{- else }}
+  <span class="pg disabled" aria-disabled="true">{{ i18n "next_page" }} →</span>
+  {{- end }}
+</nav>
+{{- end -}}

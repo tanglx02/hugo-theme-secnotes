@@ -1,0 +1,16 @@
+{{- /* 从页面集合汇总某个 taxonomy 的 term 及文章数，返回 [{title, href, count}] */ -}}
+{{- $pages := .pages -}}
+{{- $tax := .taxonomy -}}
+{{- $counts := dict -}}
+{{- range $pages -}}
+  {{- range .GetTerms $tax -}}
+    {{- $k := .RelPermalink -}}
+    {{- $cur := index $counts $k -}}
+    {{- $n := 0 -}}
+    {{- if $cur -}}{{- $n = $cur.count -}}{{- end -}}
+    {{- $counts = merge $counts (dict $k (dict "title" .LinkTitle "href" .RelPermalink "count" (add $n 1))) -}}
+  {{- end -}}
+{{- end -}}
+{{- $list := slice -}}
+{{- range $k, $v := $counts -}}{{- $list = $list | append $v -}}{{- end -}}
+{{- return $list -}}

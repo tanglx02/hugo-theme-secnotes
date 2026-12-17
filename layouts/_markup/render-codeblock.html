@@ -1,0 +1,10 @@
+{{- $lang := .Type | default "text" -}}
+{{- $opts := dict "noClasses" false "lineNos" false -}}
+{{- $result := transform.Highlight .Inner $lang $opts -}}
+<div class="code">
+  <div class="code-head">
+    <span>{{ $lang }}</span>
+    <button type="button" class="copy" aria-label="{{ i18n "copy_code" }}">{{ i18n "copy" }}</button>
+  </div>
+  {{ $result }}
+</div>

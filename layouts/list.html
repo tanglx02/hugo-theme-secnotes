@@ -1,0 +1,32 @@
+{{ define "main" }}
+  {{- $cfg := partial "config.html" . -}}
+  {{- if eq .Kind "taxonomy" }}
+  <div class="wrap">
+    <div class="page-head">
+      <h1>{{ .Title }}</h1>
+      <p>{{ i18n "terms_count" (dict "Count" (len .Pages)) }}</p>
+    </div>
+    <div class="list-main">
+      <div class="chips term-cloud">
+        {{- range .Pages.ByTitle }}
+        <a class="chip" href="{{ .RelPermalink }}">{{ if eq $.Data.Plural "tags" }}#{{ end }}{{ .LinkTitle }} <sup>{{ len .Pages }}</sup></a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+  {{- else }}
+  {{- $pages := .Pages.ByDate.Reverse -}}
+  {{- $paginator := .Paginate $pages -}}
+  <div class="wrap">
+    <div class="page-head">
+      <h1>{{ .Title }}</h1>
+      <p>{{ i18n "posts_count" (dict "Count" (len $pages)) }} · {{ i18n "sorted_by_date" }}</p>
+    </div>
+    <div class="list-main">
+      {{ partial "category-filters.html" (dict "page" . "cfg" $cfg) }}
+      {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h2") }}
+      {{ partial "pagination.html" (dict "pager" $paginator) }}
+    </div>
+  </div>
+  {{- end }}
+{{ end }}

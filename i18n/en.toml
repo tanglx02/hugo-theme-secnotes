@@ -1,0 +1,204 @@
+# SecNotes theme — English strings
+[skip_to_content]
+other = "Skip to main content"
+
+[nav_main]
+other = "Main navigation"
+
+[search]
+other = "Search"
+
+[search_articles]
+other = "Search articles"
+
+[search_keyword]
+other = "Search keyword"
+
+[search_placeholder]
+other = "Search titles, tags…"
+
+[search_hint]
+other = "Type a keyword and press Enter to search."
+
+[search_no_results]
+other = "No matching articles"
+
+[search_error]
+other = "Search index is unavailable. Make sure \"JSON\" is included in [outputs] home in your site config."
+
+[close]
+other = "Close"
+
+[esc]
+other = "Esc"
+
+[toggle_theme]
+other = "Toggle theme"
+
+[to_light]
+other = "Switch to light mode"
+
+[to_dark]
+other = "Switch to dark mode"
+
+[open_nav]
+other = "Open navigation menu"
+
+[close_nav]
+other = "Close navigation menu"
+
+[latest_posts]
+other = "Latest posts"
+
+[more]
+other = "More"
+
+[all]
+other = "All"
+
+[category_filters]
+other = "Category filters"
+
+[no_posts]
+other = "No posts yet. Write your first one!"
+
+[pinned]
+other = "TOP"
+
+[author_info]
+other = "Author"
+
+[profile_posts]
+other = "Posts"
+
+[profile_categories]
+other = "Categories"
+
+[profile_visits]
+other = "Visits"
+
+[profile_tags]
+other = "Tags"
+
+[sidebar]
+other = "Sidebar"
+
+[hot_posts]
+other = "Popular posts"
+
+[tags_label]
+other = "Article tags"
+
+[tags_title]
+other = "Tags"
+
+[toc]
+other = "Contents"
+
+[toc_nav]
+other = "On this page"
+
+[published_on]
+other = "Published {{ .Date }}"
+
+[read_count]
+other = "{{ .Count }} reads"
+
+[min_read]
+other = "{{ .Count }} min read"
+
+[views]
+other = "views"
+
+[comments]
+other = "Comments"
+
+[likes]
+other = "Likes"
+
+[like]
+other = "Like"
+
+[unlike]
+other = "Unlike"
+
+[share]
+other = "Share"
+
+[copy]
+other = "Copy"
+
+[copy_code]
+other = "Copy code"
+
+[copied]
+other = "Copied"
+
+[code_copied]
+other = "Code copied"
+
+[link_copied]
+other = "Link copied"
+
+[liked_msg]
+other = "Liked"
+
+[unliked_msg]
+other = "Like removed"
+
+[prev_page]
+other = "Previous"
+
+[next_page]
+other = "Next"
+
+[page_of]
+other = "Page {{ .Current }} / {{ .Total }}"
+
+[pagination]
+other = "Pagination"
+
+[posts_count]
+other = "{{ .Count }} posts"
+
+[sorted_by_date]
+other = "Sorted by publish date"
+
+[terms_count]
+other = "{{ .Count }} terms"
+
+[prev_post]
+other = "Previous"
+
+[next_post]
+other = "Next"
+
+[prev_next]
+other = "Previous and next"
+
+[back_to_top]
+other = "Back to top"
+
+[comments_placeholder]
+other = "Comments are provided by a third-party service."
+
+[footer_nav]
+other = "Footer navigation"
+
+[email]
+other = "Email"
+
+[not_found_heading]
+other = "Page not found"
+
+[not_found_text]
+other = "The page you are looking for does not exist or has been moved."
+
+[back_home]
+other = "Back to home"
+
+[site_banner]
+other = "Site banner"
+
+[copy_failed]
+other = "Copy failed. Please copy manually."
