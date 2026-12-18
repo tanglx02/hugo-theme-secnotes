@@ -270,6 +270,11 @@ html[data-theme="dark"] .act.liked{background:rgba(220,38,38,.16)}
 .prose h2{font-size:25px;font-weight:700;line-height:1.4;margin:2em 0 .9em;padding-bottom:.42em;border-bottom:1px solid var(--border);scroll-margin-top:96px;letter-spacing:-.015em}
 .prose h3{font-size:20px;font-weight:600;line-height:1.45;margin:1.7em 0 .7em;scroll-margin-top:96px;letter-spacing:-.01em}
 .prose h4{font-size:17px;font-weight:600;line-height:1.5;margin:1.5em 0 .5em;scroll-margin-top:96px}
+.prose h5,.prose h6{font-size:15px;font-weight:600;line-height:1.55;color:var(--text-2);margin:1.35em 0 .4em;scroll-margin-top:96px}
+/* 相邻标题（h4 紧跟 h5 等）收一点上间距，避免层级之间出现大片空白 */
+.prose :is(h2,h3,h4,h5,h6) + :is(h2,h3,h4,h5,h6){margin-top:.7em}
+/* 加粗独占一段的“小标题”写法（Typora 常见）：略放大并留出上间距，方便扫读 */
+.prose p:has(> strong:only-child){margin-top:1.65em;margin-bottom:.5em;font-size:1.04em}
 .prose a{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(37,99,235,.38);text-decoration-thickness:1px;text-underline-offset:3px}
 .prose a:hover{text-decoration-thickness:1.5px}
 html[data-theme="dark"] .prose a{text-decoration-color:rgba(127,163,255,.45)}
