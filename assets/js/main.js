@@ -296,6 +296,7 @@
 
   /* ---------------- 目录滚动高亮（scroll 驱动） ---------------- */
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-body a[href^="#"]'));
+  tocLinks.forEach(function (a) { if (!a.title) a.title = (a.textContent || '').trim(); });
   if (tocLinks.length) {
     var map = {};
     tocLinks.forEach(function (a) {
