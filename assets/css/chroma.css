@@ -153,3 +153,9 @@
 /* GenericTraceback */ html[data-theme="dark"] .chroma .gt { color:#ff7b72 }
 /* GenericUnderline */ html[data-theme="dark"] .chroma .gl { text-decoration:underline }
 /* TextWhitespace */ html[data-theme="dark"] .chroma .w { color:#6e7681 }
+
+/* ===== 主题覆盖：Chroma err 不使用深色块 =====
+   代码块中混入中文说明或非该语言片段时，Pygments/Chroma 会把它标成 .err；
+   github 风格默认给 .err 深红底白字，长段说明会变成刺眼的深色块。这里回退为普通文字。 */
+.chroma .err { color: inherit; background-color: transparent; }
+html[data-theme="dark"] .chroma .err { color: inherit; background-color: transparent; }

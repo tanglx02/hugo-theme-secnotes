@@ -181,8 +181,8 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 
 /* 个人卡 */
 .profile-card{padding:0;overflow:hidden}
-.profile-cover{height:74px;background:linear-gradient(120deg,#4A8CFF,#6C5CE7 55%,#FF7EB6);position:relative}
-.profile-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(320px 120px at 20% 0%, rgba(255,255,255,.35), transparent 60%)}
+.profile-cover{height:64px;position:relative;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.profile-cover::after{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--border-2) 1px, transparent 1.2px);background-size:12px 12px;opacity:.55}
 .profile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px 18px}
 .profile .big{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#FF7EB6,#FFC93C);display:grid;place-items:center;font-size:34px;line-height:1;margin-top:-38px;border:3px solid var(--surface);box-shadow:var(--shadow-sm);position:relative;z-index:1;object-fit:cover}
 .profile h2{font-size:20px;font-weight:600;margin-top:10px;letter-spacing:-.01em}
@@ -221,20 +221,25 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 /* ===== 文章详情 ===== */
 .reading-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:transparent;pointer-events:none}
 .reading-progress span{display:block;height:100%;width:0;background:var(--grad);border-radius:0 2px 2px 0}
-.post-hero{position:relative;min-height:320px;display:flex;align-items:flex-end;padding:104px 0 124px;overflow:hidden;background:radial-gradient(760px 360px at 10% 8%, rgba(255,255,255,.20), transparent 62%),linear-gradient(118deg,#3B82F6 0%,#6C5CE7 55%,#D66BC0 100%)}
-.post-hero--img{background-size:cover;background-position:center}
-.post-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,12,26,.06) 0%, rgba(8,12,26,.30) 100%)}
+/* 文章标题区：跟随明暗主题的简洁排版；只有配置了 cover 图时才使用图片 + 蒙层 + 白字 */
+.post-hero{position:relative;padding:40px 0 18px}
 .post-hero .wrap{position:relative;z-index:1;width:100%}
 .post-hero header{max-width:none;padding:0;text-align:left}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:.04em;font-weight:500;color:#E2E8F0;margin-bottom:14px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18)}
-.post-hero h1{font-size:clamp(28px,3.3vw,44px);line-height:1.22;font-weight:700;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3);overflow-wrap:anywhere;max-width:1000px}
-.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px;font-size:13px;line-height:1.5;color:#E2E8F0;text-shadow:0 1px 8px rgba(0,0,0,.32)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:.04em;font-weight:500;color:var(--accent);margin-bottom:12px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid transparent}
+.post-hero h1{font-size:clamp(28px,3.1vw,40px);line-height:1.26;font-weight:700;letter-spacing:-.02em;color:var(--text);overflow-wrap:anywhere;max-width:1000px}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px;font-size:13px;line-height:1.5;color:var(--muted)}
+/* 可选封面图：保留图片、蒙层与白字 */
+.post-hero--img{min-height:320px;display:flex;align-items:flex-end;padding:104px 0 64px;overflow:hidden;background-color:var(--surface-3);background-size:cover;background-position:center}
+.post-hero--img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,12,26,.06) 0%, rgba(8,12,26,.30) 100%)}
+.post-hero--img .hero-eyebrow{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.20)}
+.post-hero--img h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3)}
+.post-hero--img .hero-meta{color:#E2E8F0;text-shadow:0 1px 8px rgba(0,0,0,.32)}
 .hero-meta span{display:inline-flex;align-items:center;gap:6px}
 .hero-meta svg{width:14px;height:14px;opacity:.85}
 .hero-meta time{font-variant-numeric:tabular-nums}
 /* 文章页容器 1400px：宽正文卡 + 280px 目录/作者侧栏（目录可左/右/关）；≤1279 侧栏收窄，≤1023 单列 */
 .wrap--article{max-width:1400px}
-.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:22px;margin-top:-84px;padding-bottom:72px;position:relative;align-items:start}
+.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:22px;margin-top:4px;padding-bottom:72px;position:relative;align-items:start}
 .post-layout > div{min-width:0;width:100%}
 .post-layout > .toc{grid-column:2;grid-row:1}
 .post-layout--toc-left{grid-template-columns:240px minmax(0,1fr)}
@@ -339,7 +344,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 /* 文章侧栏：作者卡 + 目录卡整体粘性，限高后独立滚动 */
 .toc{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 112px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}
 .toc .profile-card{padding:0;overflow:hidden}
-.toc .profile-cover{height:58px}
+.toc .profile-cover{height:48px}
 .toc .profile{padding:0 14px 16px}
 .toc .profile .big{width:60px;height:60px;margin-top:-30px;font-size:26px}
 .toc .profile h2{font-size:17px;margin-top:8px}
@@ -412,7 +417,8 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .banner .banner-art{height:240px}
   .banner--slides{height:240px}
   .banner-copy{padding:0 20px 18px}
-  .post-hero{min-height:280px;padding:96px 0 118px}
+  .post-hero{padding:32px 0 14px}
+  .post-hero--img{min-height:260px;padding:88px 0 52px}
   .post-hero h1{font-size:28px}
   .toc{position:static}
 }
@@ -436,8 +442,9 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .wrap{padding:0 16px}
   .article{padding:22px 18px}
   .article--page{padding:22px 18px}
-  .post-layout{margin-top:-60px}
-  .post-hero{min-height:auto;padding:84px 0 100px}
+  .post-layout{margin-top:0}
+  .post-hero{padding:24px 0 12px}
+  .post-hero--img{min-height:220px;padding:72px 0 40px}
   .post-hero h1{font-size:24px}
   .hero-eyebrow{margin-bottom:10px}
   .hero-meta{gap:6px 14px;margin-top:12px;font-size:12px}
