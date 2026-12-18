@@ -138,6 +138,8 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     bar.style.width = (p * 100) + '%';
+    var pct = document.getElementById('tocPct');
+    if (pct) pct.textContent = Math.round(p * 100) + '%';
   }
   window.addEventListener('scroll', updateProgress, { passive: true });
   window.addEventListener('resize', updateProgress);

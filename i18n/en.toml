@@ -205,3 +205,6 @@ other = "Copy failed. Please copy manually."
 
 [category_empty]
 other = "No posts use this category yet"
+
+[post_label]
+other = "Article"

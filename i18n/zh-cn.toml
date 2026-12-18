@@ -205,3 +205,6 @@ other = "复制失败，请手动复制"
 
 [category_empty]
 other = "还没有文章使用这个分类"
+
+[post_label]
+other = "文章"

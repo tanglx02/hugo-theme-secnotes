@@ -9,13 +9,20 @@
   {{- if $isPost }}
   <div class="reading-progress" aria-hidden="true"><span id="progressBar"></span></div>
   <section class="post-hero{{ if .Params.cover }} post-hero--img{{ end }}"{{ with .Params.cover }} style="background-image:url('{{ . | relURL }}')"{{ end }}>
-    <header>
-      {{- $cats := .GetTerms "categories" }}
-      <p class="hero-eyebrow">{{ range $i, $t := first 1 $cats }}{{ if $i }} · {{ end }}{{ $t.LinkTitle }}{{ end }}{{ with $cats }} · {{ end }}{{ i18n "min_read" (dict "Count" $rt) }}</p>
-      <h1>{{ .Title }}</h1>
-    </header>
+    <div class="wrap wrap--article">
+      <header>
+        {{- $cats := .GetTerms "categories" }}
+        <p class="hero-eyebrow">{{ range $i, $t := first 1 $cats }}{{ if $i }} · {{ end }}{{ $t.LinkTitle }}{{ end }}{{ if not $cats }}{{ i18n "post_label" }}{{ end }}</p>
+        <h1>{{ .Title }}</h1>
+        <div class="hero-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ i18n "min_read" (dict "Count" $rt) }}</span>
+          {{- with $author }}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>{{ . }}</span>{{ end }}
+        </div>
+      </header>
+    </div>
   </section>
-  <div class="wrap">
+  <div class="wrap wrap--article">
     <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ else }} post-layout--toc-right{{ end }}">
       <div>
         <article class="article">
