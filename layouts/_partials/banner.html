@@ -3,6 +3,58 @@
 {{- $eyebrow := $home.eyebrow | default site.Title -}}
 {{- $title := $home.title | default site.Title -}}
 {{- $subtitle := $home.subtitle | default site.Params.description -}}
+{{- $slides := $cfg.bannerSlides -}}
+{{- if $slides -}}
+  {{- /* 服务端先按构建时间算一个初始下标，内联脚本随后按访问者本地日期校正（同一套算法，UTC 日号） */ -}}
+  {{- $n := len $slides -}}
+  {{- $now := now -}}
+  {{- $dayNum := div (time.AsTime (printf "%sT00:00:00Z" ($now.Format "2006-01-02"))).Unix 86400 -}}
+  {{- $key := 0 -}}
+  {{- if eq $cfg.bannerInterval "day" -}}
+    {{- $key = $dayNum -}}
+  {{- else if eq $cfg.bannerInterval "month" -}}
+    {{- $key = add (mul $now.Year 12) (sub (int ($now.Format "1")) 1) -}}
+  {{- else -}}
+    {{- $key = div (add $dayNum 3) 7 -}}
+  {{- end -}}
+  {{- $idx := mod $key $n -}}
+<section class="banner banner--slides" data-interval="{{ $cfg.bannerInterval }}" aria-label="{{ i18n "site_banner" }}">
+  {{- range $i, $s := $slides }}
+  <div class="banner-slide{{ if eq $i $idx }} is-active{{ end }}"{{ if ne $i $idx }} aria-hidden="true"{{ end }}>
+    <img class="banner-art" src="{{ $s.url }}" alt="{{ $s.alt }}" width="1600" height="300"{{ if eq $i $idx }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async" onerror="this.style.display='none'">
+    <div class="banner-scrim" aria-hidden="true"></div>
+    <div class="banner-copy">
+      <p class="banner-eyebrow">{{ $s.eyebrow | default $eyebrow }}</p>
+      <h1>{{ $s.title | default $title }}</h1>
+      {{- with ($s.subtitle | default $subtitle) }}<p class="banner-sub">{{ . }}</p>{{ end }}
+    </div>
+  </div>
+  {{- end }}
+</section>
+<script>
+(function () {
+  var el = document.currentScript && document.currentScript.previousElementSibling;
+  if (!el || !el.classList || !el.classList.contains('banner')) return;
+  var slides = el.querySelectorAll('.banner-slide');
+  if (slides.length < 2) return;
+  var now = new Date();
+  var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  var mode = el.getAttribute('data-interval');
+  var key;
+  if (mode === 'day') key = dayNum;
+  else if (mode === 'month') key = now.getFullYear() * 12 + now.getMonth();
+  else key = Math.floor((dayNum + 3) / 7);
+  var idx = ((key % slides.length) + slides.length) % slides.length;
+  for (var i = 0; i < slides.length; i++) {
+    var on = i === idx;
+    if (slides[i].classList.contains('is-active') === on) continue;
+    slides[i].classList.toggle('is-active', on);
+    if (on) slides[i].removeAttribute('aria-hidden');
+    else slides[i].setAttribute('aria-hidden', 'true');
+  }
+})();
+</script>
+{{- else -}}
 <section class="banner" aria-label="{{ i18n "site_banner" }}">
   <svg class="banner-art" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{ i18n "site_banner" }}">
     <defs>
@@ -61,3 +113,4 @@
     {{- with $subtitle }}<p class="banner-sub">{{ . }}</p>{{ end }}
   </div>
 </section>
+{{- end -}}

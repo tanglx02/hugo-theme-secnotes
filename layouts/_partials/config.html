@@ -18,8 +18,55 @@
 {{- if isset $sidebar "hotposts" -}}{{- $sidebarHot = index $sidebar "hotposts" -}}{{- end -}}
 {{- $sidebarTags := true -}}
 {{- if isset $sidebar "tags" -}}{{- $sidebarTags = index $sidebar "tags" -}}{{- end -}}
+{{- /* 首页横幅：banner 可为布尔开关，也可直接写图片地址数组（等价于 bannerImages） */ -}}
+{{- $bannerRaw := index $homeRaw "banner" -}}
+{{- $bannerIsList := and $bannerRaw (reflect.IsSlice $bannerRaw) -}}
 {{- $homeBanner := true -}}
-{{- if isset $homeRaw "banner" -}}{{- $homeBanner = index $homeRaw "banner" -}}{{- end -}}
+{{- if isset $homeRaw "banner" -}}
+  {{- if $bannerIsList -}}{{- $homeBanner = true -}}{{- else -}}{{- $homeBanner = $bannerRaw -}}{{- end -}}
+{{- end -}}
+
+{{- /* 横幅轮播图片：支持字符串直链或 { url, title, subtitle, eyebrow, alt } 表；留空则用内置 SVG 插画 */ -}}
+{{- $rawImages := index $homeRaw "bannerimages" -}}
+{{- if not $rawImages -}}{{- $rawImages = index $params "bannerimages" -}}{{- end -}}
+{{- if and (not $rawImages) $bannerIsList -}}{{- $rawImages = $bannerRaw -}}{{- end -}}
+{{- if and $rawImages (not (reflect.IsSlice $rawImages)) -}}{{- $rawImages = slice $rawImages -}}{{- end -}}
+{{- $bannerSlides := slice -}}
+{{- with $rawImages -}}
+  {{- range $item := . -}}
+    {{- $url := "" -}}
+    {{- $sTitle := "" -}}
+    {{- $sSubtitle := "" -}}
+    {{- $sEyebrow := "" -}}
+    {{- $sAlt := "" -}}
+    {{- if reflect.IsMap $item -}}
+      {{- with index $item "url" -}}{{- $url = printf "%v" . -}}{{- end -}}
+      {{- if not $url -}}{{- with index $item "src" -}}{{- $url = printf "%v" . -}}{{- end -}}{{- end -}}
+      {{- if not $url -}}{{- with index $item "image" -}}{{- $url = printf "%v" . -}}{{- end -}}{{- end -}}
+      {{- with index $item "title" -}}{{- $sTitle = printf "%v" . -}}{{- end -}}
+      {{- with index $item "subtitle" -}}{{- $sSubtitle = printf "%v" . -}}{{- end -}}
+      {{- with index $item "eyebrow" -}}{{- $sEyebrow = printf "%v" . -}}{{- end -}}
+      {{- with index $item "alt" -}}{{- $sAlt = printf "%v" . -}}{{- end -}}
+    {{- else -}}
+      {{- $url = printf "%v" $item -}}
+    {{- end -}}
+    {{- $url = strings.TrimSpace $url -}}
+    {{- if $url -}}
+      {{- $bannerSlides = $bannerSlides | append (dict "url" $url "title" $sTitle "subtitle" $sSubtitle "eyebrow" $sEyebrow "alt" $sAlt) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $bannerSlides) 12 -}}{{- $bannerSlides = first 12 $bannerSlides -}}{{- end -}}
+
+{{- /* 横幅切换周期：day | week | month（默认 week；非法值回退 week） */ -}}
+{{- $bannerInterval := "week" -}}
+{{- with index $homeRaw "bannerinterval" -}}
+  {{- $bi := lower (strings.TrimSpace (printf "%v" .)) -}}
+  {{- if in (slice "day" "daily" "1d" "everyday") $bi -}}{{- $bannerInterval = "day" -}}
+  {{- else if in (slice "month" "monthly" "30d") $bi -}}{{- $bannerInterval = "month" -}}
+  {{- else if in (slice "week" "weekly" "7d") $bi -}}{{- $bannerInterval = "week" -}}
+  {{- end -}}
+{{- end -}}
 {{- $tocEnabled := true -}}
 {{- if isset $toc "enabled" -}}{{- $tocEnabled = index $toc "enabled" -}}{{- end -}}
 {{- $commentsEnabled := false -}}
@@ -43,15 +90,43 @@
   {{- if or (eq $cs "light") (eq $cs "dark") (eq $cs "auto") -}}{{- $colorScheme = $cs -}}{{- end -}}
 {{- end -}}
 
+{{- /* 头像：优先 [params.profile]，同时兼容误写在 [params] 顶层；avatar 填了图片地址也当作 avatarImage 用 */ -}}
+{{- $avatarRaw := index $profileRaw "avatar" | default (index $params "avatar") | default "" -}}
+{{- $avatarStr := strings.TrimSpace (printf "%v" $avatarRaw) -}}
+{{- $avatarImage := index $profileRaw "avatarimage" | default (index $params "avatarimage") | default "" -}}
+{{- $avatarImageStr := strings.TrimSpace (printf "%v" $avatarImage) -}}
+{{- if and (not $avatarImageStr) (or (hasPrefix $avatarStr "http://") (hasPrefix $avatarStr "https://") (hasPrefix $avatarStr "//") (hasPrefix $avatarStr "/")) -}}
+  {{- $avatarImageStr = $avatarStr -}}
+{{- end -}}
+
 {{- $profile := dict
   "name" (index $profileRaw "name")
   "bio" (index $profileRaw "bio")
-  "avatar" (index $profileRaw "avatar")
-  "avatarImage" (index $profileRaw "avatarimage")
+  "avatar" $avatarStr
+  "avatarImage" $avatarImageStr
   "visits" (index $profileRaw "visits")
   "github" (index $profileRaw "github")
   "email" (index $profileRaw "email")
 -}}
+
+{{- /* 分类页默认分类：params.categories.defaults（也兼容 params.categories 直接写数组 / params.defaultCategories） */ -}}
+{{- $rawDefaults := index $params "defaultcategories" -}}
+{{- $catsCfg := index $params "categories" -}}
+{{- if and $catsCfg (reflect.IsSlice $catsCfg) -}}
+  {{- if not $rawDefaults -}}{{- $rawDefaults = $catsCfg -}}{{- end -}}
+{{- else if and $catsCfg (reflect.IsMap $catsCfg) -}}
+  {{- with index $catsCfg "defaults" -}}{{- if not $rawDefaults -}}{{- $rawDefaults = . -}}{{- end -}}{{- end -}}
+{{- end -}}
+{{- $defaultCategories := slice -}}
+{{- with $rawDefaults -}}
+  {{- range . -}}
+    {{- $name := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and $name (not (in $defaultCategories $name)) -}}
+      {{- $defaultCategories = $defaultCategories | append $name -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $defaultCategories) 24 -}}{{- $defaultCategories = first 24 $defaultCategories -}}{{- end -}}
 {{- $home := dict
   "eyebrow" (index $homeRaw "eyebrow")
   "title" (index $homeRaw "title")
@@ -71,6 +146,9 @@
   "hotCount" $hotCount
   "tagCount" $tagCount
   "homeBanner" $homeBanner
+  "bannerSlides" $bannerSlides
+  "bannerInterval" $bannerInterval
+  "defaultCategories" $defaultCategories
   "tocEnabled" $tocEnabled
   "commentsEnabled" $commentsEnabled
   "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))

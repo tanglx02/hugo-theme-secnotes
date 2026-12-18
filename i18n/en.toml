@@ -202,3 +202,6 @@ other = "Site banner"
 
 [copy_failed]
 other = "Copy failed. Please copy manually."
+
+[category_empty]
+other = "No posts use this category yet"

@@ -78,7 +78,7 @@
 
 ## 特性
 
-1. **首页**：横幅插画（原创内联 SVG）+「最新文章」筛选 chips + 左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
+1. **首页**：横幅（默认原创内联 SVG 插画；也可在 `params.home.bannerImages` 填多张图片直链，按天 / 周 / 月自动轮换）+「最新文章」筛选 chips + 左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
 2. **文章页**：渐变（或自定义 cover 图）头图、阅读进度条、作者行、正文、斜体感标签行、上一篇 / 下一篇、评论占位；右侧粘性目录随滚动高亮。
 3. **列表页 / 分类与标签**：`/posts/`（或 `content/posts/_index.md` 的标题）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式。
 4. **明暗双主题**：右上角太阳 / 月亮按钮切换；首次访问跟随系统偏好（`params.appearance.colorScheme` 可改为固定 `light` / `dark`）；选择写入 `localStorage` 的 `theme` 键。
@@ -374,20 +374,32 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 
   # ---------- 首页横幅（params.home） ----------
   [params.home]
-    banner = true                    # false 关闭横幅（首页仍保留无障碍 h1）
+    banner = true                    # false 关闭横幅（首页仍保留无障碍 h1）；也可直接写图片地址数组
     eyebrow = "SECNOTES · 安全札记"  # 眉标（缺省为站点标题）
     title = "把每一次攻防，写成可复用的笔记"  # H1（缺省为站点标题）
     subtitle = "一名安全工程师的技术笔记 · CTF / 内网渗透 / 应急响应"  # 缺省为 params.description
+    # 多图轮播（可选）：填了 bannerImages 就替代上面的内置 SVG 插画；留空则继续用 SVG。
+    # 每项可写图片直链字符串，或 { url, title, subtitle, eyebrow, alt } 表（没写的文案用上面的全局值）。
+    bannerInterval = "week"          # day（每天 0 点）| week（每周一，默认）| month（每月 1 号）
+    bannerImages = [
+      "https://picture.tanglx.cn/web/2026/banner-01.webp",
+      { url = "https://picture.tanglx.cn/web/2026/banner-02.webp", title = "第二张的标题", subtitle = "第二张的副标题", eyebrow = "SECNOTES · 第二期", alt = "横幅图说明" },
+    ]
 
   # ---------- 侧栏个人卡（params.profile） ----------
   [params.profile]
     name = "SecNotes"                # 缺省为站点标题
     bio = "白天写代码，晚上写报告，偶尔打 CTF。"   # 缺省不显示简介
-    avatar = "🧑‍💻"                   # 无 avatarImage 时的字符 / emoji 头像
-    avatarImage = ""                 # 可选：图片地址（设置了就优先用图片）
+    avatar = "🧑‍💻"                   # 无图片时的字符 / emoji 头像；也可直接填图片地址
+    avatarImage = ""                 # 可选：头像图片直链 / 站内路径（优先于 avatar；必须写在 [params.profile] 下）
     visits = "9.6k"                  # 可选：手动填的访问数；留空（默认）则第三格显示标签数
     github = "https://github.com/tanglx02"   # 可选：社交按钮；留空不显示
     email = "tanglx@aliyun.com"              # 可选：邮件按钮；留空不显示
+
+  # ---------- 分类页默认分类（params.categories） ----------
+  [params.categories]
+    # 还没被任何文章用到的分类也会显示在 /categories/ 页（虚线占位 chip、标注 0）；有文章后自动变成正常链接
+    defaults = ["内网渗透", "工具分享", "CTF", "应急响应", "行业观察"]
 
   # ---------- 侧栏开关（params.sidebar） ----------
   [params.sidebar]
@@ -459,8 +471,12 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | --- | --- | --- | --- |
 | `params.brandMark` | string | 站点标题首字 | 空串回退站点标题首字 |
 | `params.contentSections` | string[] | `["posts"]` | 写成单个字符串会当作只含这一项的数组 |
-| `params.home.banner` | bool | `true` | 非布尔按 true 处理（TOML 里请写布尔） |
+| `params.home.banner` | bool / string[] | `true` | 也可直接写图片直链数组（等价于 `bannerImages`）；非布尔非数组按 true 处理 |
 | `params.home.title` 等 | string | 站点标题 / 站点描述 | 空串回退默认值 |
+| `params.home.bannerImages` | string[] / table[] | 空（用内置 SVG） | 每项可写图片直链，或 `{ url, title, subtitle, eyebrow, alt }` 表；最多取前 12 张，无效项忽略 |
+| `params.home.bannerInterval` | string | `week` | 只接受 `day` / `week` / `month`（兼容 daily / weekly / monthly），其它值回退 `week` |
+| `params.categories.defaults` | string[] | 空 | 分类页占位展示的默认分类；未命中真实分类时显示为不可点击的 0 篇 chip |
+| `params.profile.avatar` / `avatarImage` | string | emoji 兜底 | 都可填图片地址（`https://`、`//`、`/` 开头）；`avatarImage` 优先，`avatar` 填了地址也会当图片用 |
 | `params.profile.visits` | string | 空 | 空时个人卡第三格显示标签数 |
 | `params.sidebar.hotCount` | int | `5` | 小于 1 取 1，大于 12 取 12（非法字符串会导致构建报错，请填数字） |
 | `params.sidebar.tagCount` | int | `12` | 小于 1 取 1，大于 30 取 30 |
@@ -478,6 +494,15 @@ title = "我的博客"
 [params.profile]
   name = "你的名字"
   bio = "一句话介绍自己"
+  avatarImage = "https://picture.tanglx.cn/web/2026/avatar.webp"   # 头像直链（写 avatar = "…" 也可以）
+
+# 首页横幅：多张图直链，按天自动切换
+[params.home]
+  bannerInterval = "day"           # day | week | month
+  bannerImages = [
+    "https://picture.tanglx.cn/web/2026/banner-01.webp",
+    { url = "https://picture.tanglx.cn/web/2026/banner-02.webp", title = "我的博客", subtitle = "一句话副标题" },
+  ]
 ```
 
 ## Front Matter 字段
@@ -745,6 +770,17 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 站点 `layouts/` 或 `assets/` 下有同名文件覆盖了主题（Hugo 站点优先），检查站点根目录是否有同名覆盖文件；或者浏览器缓存，强制刷新一次。
 
+**Q：头像改了不生效？**
+
+1. `avatarImage` / `avatar` 要写在 **`[params.profile]` 下面**（不要写到 `[params]` 顶层；顶层写法也会被兼容读取，但推荐放对位置）；
+2. 值要填**图片直链**或站内路径（`https://picture.tanglx.cn/…/avatar.webp`、`/images/avatar.webp`），不是本地磁盘路径；
+3. `avatarImage` 有值就优先用图片；`avatar` 只放一个 emoji / 字符时才显示字符头像，若把 `avatar` 写成图片地址也会被自动当图片用；
+4. 改完配置后 `hugo server` 会热重载，但浏览器旧标签页可能缓存了旧 HTML，按 `Ctrl+F5` 强刷一次。
+
+**Q：首页横幅怎么换成自己的图 / 怎么多图轮播？**
+
+在 `[params.home]` 里写 `bannerImages`（图片直链数组，或带 `title` / `subtitle` / `eyebrow` / `alt` 的表），再用 `bannerInterval = "day" | "week" | "month"` 指定切换周期（默认 `week`）。切换在**访问者本地时间**的每天 0 点 / 每周一 / 每月 1 号发生，由页面内联脚本按日期取模完成，不需要重建站点；留空 `bannerImages` 时仍显示内置 SVG 插画。图片加载失败会自动隐藏该图（保留渐变底与文字）。
+
 **Q：图片封面 `cover` 怎么填？**
 
 填站内绝对路径（把图片放 `static/images/cover.jpg`，写 `cover: "/images/cover.jpg"`）或完整 `https://` 地址。不填则用 `cover_text` + `cover_style` 的渐变占位图。
@@ -777,6 +813,13 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.1.0（2026-12-18）
+
+- 首页横幅支持多图轮播：`params.home.bannerImages` 可填多张图片直链（或 `{ url, title, subtitle, eyebrow, alt }` 表），`params.home.bannerInterval` 设为 `day` / `week` / `month` 后按访问者本地日期自动切换；未配置时仍使用内置 SVG 插画。
+- 分类页新增默认分类：`params.categories.defaults` 里列出的分类即使还没有文章也会在 `/categories/` 显示（虚线占位 chip 标注 0）；有文章后自动变为正常链接。
+- 头像配置增强：`avatar` 填图片地址也会当图片显示；误写在 `[params]` 顶层的 `avatar` / `avatarImage` 也可被读取。
+- 页脚版权与链接改为居中排版。
 
 ### v1.0.0（2026-12-17）
 

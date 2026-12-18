@@ -99,6 +99,11 @@ html[data-theme="dark"] .theme-btn .moon{display:block}
 /* ===== 顶部横幅 ===== */
 .banner{position:relative;margin-top:28px;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);isolation:isolate}
 .banner .banner-art{display:block;width:100%;height:300px}
+/* 多图轮播横幅（params.home.bannerImages）：同一容器内按周期只显示一张，高度与单图一致 */
+.banner--slides{height:300px}
+.banner-slide{position:absolute;inset:0;display:none}
+.banner-slide.is-active{display:block}
+.banner--slides .banner-art{width:100%;height:100%;object-fit:cover;object-position:center}
 .banner-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(9,14,28,0) 25%, rgba(9,14,28,.28) 48%, rgba(9,14,28,.60) 70%, rgba(9,14,28,.82) 100%)}
 .banner-copy{position:absolute;left:0;right:0;bottom:0;padding:0 28px 24px;color:#fff}
 .banner-eyebrow{font-size:12px;letter-spacing:.16em;font-weight:600;color:#E2E8F0;margin-bottom:6px}
@@ -207,6 +212,10 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;color:var(--text-2);transition:border-color .2s,color .2s,background .2s}
 .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .chip sup{font-size:10px;color:var(--muted)}
+/* 分类页里由 params.categories.defaults 预置、尚无文章的分类：不可点击的占位 chip */
+.chip--muted{border-style:dashed;background:var(--surface-2);color:var(--muted);cursor:default}
+.chip--muted:hover{border-color:var(--border);color:var(--muted);background:var(--surface-2)}
+.chip--muted sup{color:var(--faint)}
 .term-cloud{padding:8px 0 12px}
 
 /* ===== 文章详情 ===== */
@@ -323,10 +332,10 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 
 /* ===== 页脚 ===== */
 .footer{border-top:1px solid var(--border);background:var(--surface)}
-.footer .row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 30px;font-size:13px;color:var(--muted)}
-.footer .left{display:flex;align-items:center;gap:10px}
+.footer .row{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:26px 0 28px;font-size:13px;color:var(--muted)}
+.footer .left{display:flex;align-items:center;justify-content:center;gap:10px}
 .footer .left .brand-mark{width:24px;height:24px;border-radius:7px;font-size:12px}
-.footer .links{display:flex;gap:22px;flex-wrap:wrap}
+.footer .links{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
 .footer .links a{transition:color .2s}
 .footer .links a:hover{color:var(--accent)}
 
@@ -361,6 +370,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .main,.post-layout{grid-template-columns:minmax(0,1fr)}
   .side,.toc{display:none}
   .banner .banner-art{height:240px}
+  .banner--slides{height:240px}
   .banner-copy{padding:0 20px 18px}
   .post-hero h1{font-size:28px}
   .toc{position:static}
@@ -373,6 +383,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .main-nav a[aria-current="page"]::after{display:none}
   .banner{margin-top:18px}
   .banner .banner-art{height:200px}
+  .banner--slides{height:200px}
   .banner-copy{padding:0 16px 14px}
   .banner-eyebrow{display:none}
   .banner-sub{font-size:12.5px}

@@ -1,15 +1,35 @@
 {{ define "main" }}
   {{- $cfg := partial "config.html" . -}}
   {{- if eq .Kind "taxonomy" }}
+  {{- $isCats := eq .Data.Plural "categories" -}}
+  {{- $items := slice -}}
+  {{- range .Pages.ByTitle -}}
+    {{- $items = $items | append (dict "title" .LinkTitle "href" .RelPermalink "count" (len .Pages) "link" true) -}}
+  {{- end -}}
+  {{- /* 分类页：把 params.categories.defaults 里还没有文章的分类也展示出来（不可点击的占位 chip） */ -}}
+  {{- if $isCats -}}
+    {{- range $cfg.defaultCategories -}}
+      {{- $name := . -}}
+      {{- $exists := false -}}
+      {{- range $.Pages -}}{{- if eq .LinkTitle $name -}}{{- $exists = true -}}{{- end -}}{{- end -}}
+      {{- if not $exists -}}
+        {{- $items = $items | append (dict "title" $name "href" "" "count" 0 "link" false) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
   <div class="wrap">
     <div class="page-head">
       <h1>{{ .Title }}</h1>
-      <p>{{ i18n "terms_count" (dict "Count" (len .Pages)) }}</p>
+      <p>{{ i18n "terms_count" (dict "Count" (len $items)) }}</p>
     </div>
     <div class="list-main">
       <div class="chips term-cloud">
-        {{- range .Pages.ByTitle }}
-        <a class="chip" href="{{ .RelPermalink }}">{{ if eq $.Data.Plural "tags" }}#{{ end }}{{ .LinkTitle }} <sup>{{ len .Pages }}</sup></a>
+        {{- range $items }}
+        {{- if .link }}
+        <a class="chip" href="{{ .href }}">{{ if not $isCats }}#{{ end }}{{ .title }} <sup>{{ .count }}</sup></a>
+        {{- else }}
+        <span class="chip chip--muted" title="{{ i18n "category_empty" }}">{{ .title }} <sup>0</sup></span>
+        {{- end }}
         {{- end }}
       </div>
     </div>
