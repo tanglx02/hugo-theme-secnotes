@@ -274,10 +274,9 @@ html[data-theme="dark"] .act.liked{background:rgba(220,38,38,.16)}
 .prose a:hover{text-decoration-thickness:1.5px}
 html[data-theme="dark"] .prose a{text-decoration-color:rgba(127,163,255,.45)}
 .prose strong{font-weight:600;color:var(--text)}
-.prose blockquote{margin:1.5em 0;padding:16px 20px;color:var(--text-2);background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0}
-.prose blockquote p{margin:.5em 0}
-.prose blockquote p:first-child{margin-top:0}
-.prose blockquote p:last-child{margin-bottom:0}
+.prose blockquote{margin:1.5em 0;padding:15px 20px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--border-2);border-radius:10px}
+.prose blockquote p{margin:0}
+.prose blockquote p + p{margin-top:.6em}
 .prose blockquote cite{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
 .prose ul,.prose ol{margin:1em 0;padding-left:1.6em}
 .prose li{margin:.4em 0;padding-left:.2em}
