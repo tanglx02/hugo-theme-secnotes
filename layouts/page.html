@@ -16,7 +16,7 @@
     </header>
   </section>
   <div class="wrap">
-    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ end }}">
+    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ else }} post-layout--toc-right{{ end }}">
       <div>
         <article class="article">
           <div class="author-row">

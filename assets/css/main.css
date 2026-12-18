@@ -227,18 +227,27 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .post-hero header{position:relative;text-align:center;padding:0 16px;max-width:860px}
 .hero-eyebrow{font-size:13px;letter-spacing:.08em;font-weight:500;color:#E2E8F0;margin-bottom:10px}
 .post-hero h1{font-size:clamp(28px,3.4vw,40px);line-height:1.25;font-weight:700;letter-spacing:-.01em;color:#fff;text-shadow:2px 2px 14px rgba(0,0,0,.5);overflow-wrap:anywhere}
-.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:28px;margin-top:-80px;padding-bottom:72px;position:relative}
-.post-layout--single{grid-template-columns:minmax(0,1fr)}
-.post-layout > div{min-width:0}
-.post-layout--single > div{max-width:860px;margin-inline:auto;width:100%}
-/* 目录在左侧（params.toc.position = "left"）：桌面端把 288px 目录列放到左边，DOM 顺序不变 */
-@media (min-width:1024px){
-  .post-layout--toc-left{grid-template-columns:288px minmax(0,1fr)}
-  .post-layout--toc-left > div{grid-column:2;grid-row:1}
+/* 文章页栅格：正文阅读列固定 760px（17px 字号约 40 字/行），目录栏 190px，整体居中；
+   目录只占侧边一列，不再拉伸/挤压正文。≥1280 时左右各留 208px 对称槽位，正文严格居中于标题下方。 */
+.post-layout{display:grid;grid-template-columns:minmax(0,760px) 190px;gap:20px;justify-content:center;margin-top:-80px;padding-bottom:72px;position:relative}
+.post-layout > div{min-width:0;max-width:760px;width:100%}
+.post-layout > .toc{grid-column:2;grid-row:1}
+.post-layout--toc-left{grid-template-columns:190px minmax(0,760px)}
+.post-layout--toc-left > div{grid-column:2;grid-row:1}
+.post-layout--toc-left > .toc{grid-column:1;grid-row:1}
+.post-layout--single{grid-template-columns:minmax(0,760px)}
+.post-layout--single > div{grid-column:1;grid-row:1;margin-inline:auto}
+@media (min-width:1280px){
+  .post-layout{grid-template-columns:208px minmax(0,760px) 208px;gap:24px}
+  .post-layout--toc-left{grid-template-columns:208px minmax(0,760px) 208px}
+  .post-layout > div{grid-column:2;grid-row:1}
+  .post-layout > .toc{grid-column:3;grid-row:1}
   .post-layout--toc-left > .toc{grid-column:1;grid-row:1}
+  .post-layout--single{grid-template-columns:minmax(0,760px)}
+  .post-layout--single > div{grid-column:1;grid-row:1}
 }
-.article{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:34px;min-width:0}
-.article--page{margin:20px auto 0;max-width:860px}
+.article{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 40px;min-width:0}
+.article--page{margin:20px auto 0;max-width:800px;padding:36px 40px}
 .author-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .author-row .who{display:flex;align-items:center;gap:12px}
 .author-row .who .avatar{width:42px;height:42px;font-size:19px}
@@ -254,26 +263,32 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .act.liked{color:#DC2626;background:#FEF2F2}
 html[data-theme="dark"] .act.liked{background:rgba(220,38,38,.16)}
 
-.prose{margin-top:24px;font-size:17px;line-height:1.85;color:var(--text);overflow-wrap:anywhere}
-.prose p{margin:1.1em 0}
-.prose h2{font-size:24px;font-weight:700;line-height:1.4;margin:1.9em 0 .7em;scroll-margin-top:96px;letter-spacing:-.01em}
-.prose h3{font-size:20px;font-weight:600;line-height:1.4;margin:1.6em 0 .6em;scroll-margin-top:96px}
-.prose h4{font-size:17px;font-weight:600;line-height:1.4;margin:1.4em 0 .6em;scroll-margin-top:96px}
-.prose a{color:var(--accent)}
-.prose a:hover{text-decoration:underline}
-.prose strong{font-weight:600}
-.prose blockquote{margin:1.3em 0;padding:12px 18px;color:var(--text-2);background:var(--surface-2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0}
-.prose blockquote p{margin:0}
+.prose{margin-top:26px;font-size:17px;line-height:1.9;color:var(--text);overflow-wrap:anywhere}
+.prose > :first-child{margin-top:0}
+.prose > :last-child{margin-bottom:0}
+.prose p{margin:1.05em 0}
+.prose h2{font-size:24px;font-weight:700;line-height:1.4;margin:2.1em 0 .85em;padding-bottom:.38em;border-bottom:1px solid var(--border);scroll-margin-top:96px;letter-spacing:-.01em}
+.prose h3{font-size:19.5px;font-weight:600;line-height:1.45;margin:1.8em 0 .6em;scroll-margin-top:96px}
+.prose h4{font-size:17px;font-weight:600;line-height:1.5;margin:1.5em 0 .5em;scroll-margin-top:96px}
+.prose a{color:var(--accent);text-underline-offset:3px}
+.prose a:hover{text-decoration:underline;text-decoration-thickness:1.5px}
+.prose strong{font-weight:600;color:var(--text)}
+.prose blockquote{margin:1.5em 0;padding:14px 18px;color:var(--text-2);background:var(--surface-2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0}
+.prose blockquote p{margin:.5em 0}
+.prose blockquote p:first-child{margin-top:0}
+.prose blockquote p:last-child{margin-bottom:0}
 .prose blockquote cite{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
-.prose ul,.prose ol{margin:1.1em 0;padding-left:1.6em}
-.prose li{margin:.35em 0}
-.prose hr{border:0;border-top:1px solid var(--border);margin:2em 0}
-.prose img{border-radius:10px;box-shadow:var(--shadow-sm);display:block;margin:1.2em auto}
-.prose :not(pre)>code{background:var(--code-inline);border-radius:5px;padding:.15em .4em;font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}
-.prose table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:14px;line-height:1.6;display:block;overflow-x:auto}
+.prose ul,.prose ol{margin:1em 0;padding-left:1.6em}
+.prose li{margin:.4em 0}
+.prose li::marker{color:var(--muted)}
+.prose li > ul,.prose li > ol{margin:.35em 0}
+.prose hr{border:0;border-top:1px solid var(--border);margin:2.4em 0}
+.prose img{max-width:100%;height:auto;border-radius:10px;box-shadow:var(--shadow-sm);display:block;margin:1.4em auto}
+.prose :not(pre)>code{background:var(--code-inline);border-radius:5px;padding:.16em .42em;font-family:var(--mono);font-size:.87em;overflow-wrap:anywhere}
+.prose table{width:100%;border-collapse:collapse;margin:1.5em 0;font-size:14px;line-height:1.65;display:block;overflow-x:auto}
 .prose th,.prose td{border:1px solid var(--border);padding:9px 12px;text-align:left;min-width:6em}
 .prose th{background:var(--surface-2);color:var(--text);font-weight:600}
-.prose figure{margin:1.4em 0;text-align:center}
+.prose figure{margin:1.5em 0;text-align:center}
 .prose figcaption{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* 代码块（render hook 输出 .code 包装 + Chroma） */
@@ -281,8 +296,8 @@ html[data-theme="dark"] .act.liked{background:rgba(220,38,38,.16)}
 .code-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--code-border);font-size:12px;color:var(--muted);font-family:var(--mono)}
 .code-head .copy{padding:4px 9px;border-radius:6px;font-family:var(--sans);font-size:12px;color:var(--muted);transition:background .2s,color .2s}
 .code-head .copy:hover{background:var(--hover);color:var(--text)}
-.code pre{margin:0;padding:16px 18px;overflow-x:auto;tab-size:2}
-.code code{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--code-text);white-space:pre;background:none;padding:0}
+.code pre{margin:0;padding:15px 18px;overflow-x:auto;overscroll-behavior-x:contain;tab-size:2}
+.code code{font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--code-text);white-space:pre;background:none;padding:0}
 .code .chroma,.code .highlight{background:transparent;color:inherit;margin:0}
 .code pre.chroma{padding:16px 18px;margin:0}
 .code .lntable{border-collapse:collapse;width:100%}
@@ -312,13 +327,13 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 .prevnext .next{text-align:right}
 .comment-slot{margin-top:22px;padding:26px;text-align:center;color:var(--muted);font-size:14px}
 
-/* 目录（适配 Hugo .TableOfContents 输出） */
-.toc{position:sticky;top:88px}
-.toc .widget{padding:16px}
-.toc h2{margin-bottom:8px}
+/* 目录（适配 Hugo .TableOfContents 输出）：align-self:start 让 sticky 真正粘住，限高后可独立滚动 */
+.toc{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 112px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}
+.toc .widget{padding:14px 12px 14px 14px}
+.toc h2{margin-bottom:8px;font-size:13.5px;letter-spacing:.04em;color:var(--muted)}
 .toc-body ul{list-style:none;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:1px;margin:0;padding:0}
-.toc-body ul ul{border-left:0;padding-left:12px;margin-top:1px}
-.toc-body a{display:block;font-size:13.5px;line-height:1.5;color:var(--muted);padding:7px 12px;margin-left:-1px;border-left:2px solid transparent;transition:color .2s,background .2s,border-color .2s;overflow-wrap:anywhere}
+.toc-body ul ul{border-left:0;padding-left:10px;margin-top:1px}
+.toc-body a{display:block;font-size:13px;line-height:1.45;color:var(--muted);padding:6px 10px;margin-left:-1px;border-left:2px solid transparent;transition:color .2s,background .2s,border-color .2s;overflow-wrap:anywhere}
 .toc-body a:hover{color:var(--text)}
 .toc-body a.active{color:var(--accent);font-weight:500;background:var(--accent-soft);border-left-color:var(--accent);border-radius:0 8px 8px 0}
 
@@ -374,6 +389,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 /* ===== 响应式 ===== */
 @media (max-width:1023px){
   .main,.post-layout{grid-template-columns:minmax(0,1fr)}
+  .post-layout > div{grid-column:auto;grid-row:auto;margin-inline:auto}
   .side,.toc{display:none}
   .banner .banner-art{height:240px}
   .banner--slides{height:240px}
@@ -398,12 +414,15 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .thumb span{font-size:18px}
   .ptitle{font-size:16px}
   .excerpt{display:none}
-  .article{padding:20px}
+  .wrap{padding:0 16px}
+  .article{padding:22px 18px}
+  .article--page{padding:22px 18px}
   .post-layout{margin-top:-64px}
   .post-hero{height:240px}
-  .prose{font-size:16px}
-  .prose h2{font-size:21px}
+  .prose{font-size:16px;line-height:1.85;margin-top:22px}
+  .prose h2{font-size:21px;margin-top:1.9em}
   .prose h3{font-size:18px}
+  .code code{font-size:13px}
   .prevnext{grid-template-columns:1fr}
   .prevnext .next{text-align:left}
   .list-main{padding-bottom:48px}
