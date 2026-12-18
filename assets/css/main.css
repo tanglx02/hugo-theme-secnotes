@@ -227,25 +227,15 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .post-hero header{position:relative;text-align:center;padding:0 16px;max-width:860px}
 .hero-eyebrow{font-size:13px;letter-spacing:.08em;font-weight:500;color:#E2E8F0;margin-bottom:10px}
 .post-hero h1{font-size:clamp(28px,3.4vw,40px);line-height:1.25;font-weight:700;letter-spacing:-.01em;color:#fff;text-shadow:2px 2px 14px rgba(0,0,0,.5);overflow-wrap:anywhere}
-/* 文章页栅格：正文阅读列固定 760px（17px 字号约 40 字/行），目录栏 190px，整体居中；
-   目录只占侧边一列，不再拉伸/挤压正文。≥1280 时左右各留 208px 对称槽位，正文严格居中于标题下方。 */
-.post-layout{display:grid;grid-template-columns:minmax(0,760px) 190px;gap:20px;justify-content:center;margin-top:-80px;padding-bottom:72px;position:relative}
-.post-layout > div{min-width:0;max-width:760px;width:100%}
+/* 文章页栅格：正文占满容器剩余宽度（流式宽幅，不再固定窄列居中）；目录只占 200px 侧边一列，不挤压正文 */
+.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;margin-top:-80px;padding-bottom:72px;position:relative}
+.post-layout > div{min-width:0;width:100%}
 .post-layout > .toc{grid-column:2;grid-row:1}
-.post-layout--toc-left{grid-template-columns:190px minmax(0,760px)}
+.post-layout--toc-left{grid-template-columns:200px minmax(0,1fr)}
 .post-layout--toc-left > div{grid-column:2;grid-row:1}
 .post-layout--toc-left > .toc{grid-column:1;grid-row:1}
-.post-layout--single{grid-template-columns:minmax(0,760px)}
-.post-layout--single > div{grid-column:1;grid-row:1;margin-inline:auto}
-@media (min-width:1280px){
-  .post-layout{grid-template-columns:208px minmax(0,760px) 208px;gap:24px}
-  .post-layout--toc-left{grid-template-columns:208px minmax(0,760px) 208px}
-  .post-layout > div{grid-column:2;grid-row:1}
-  .post-layout > .toc{grid-column:3;grid-row:1}
-  .post-layout--toc-left > .toc{grid-column:1;grid-row:1}
-  .post-layout--single{grid-template-columns:minmax(0,760px)}
-  .post-layout--single > div{grid-column:1;grid-row:1}
-}
+.post-layout--single{grid-template-columns:minmax(0,1fr)}
+.post-layout--single > div{grid-column:1;grid-row:1}
 .article{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 40px;min-width:0}
 .article--page{margin:20px auto 0;max-width:800px;padding:36px 40px}
 .author-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -306,8 +296,11 @@ html[data-theme="dark"] .act.liked{background:rgba(220,38,38,.16)}
 
 /* 文章页无包装的代码块兜底 */
 .prose > .highlight{margin:1.4em 0;border:1px solid var(--code-border);border-radius:10px;background:var(--code-bg);overflow:hidden}
-.prose > .highlight pre{margin:0;padding:16px 18px;overflow-x:auto;tab-size:2}
-.prose > .highlight code{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--code-text);white-space:pre}
+.prose > .highlight pre{margin:0;padding:15px 18px;overflow-x:auto;overscroll-behavior-x:contain;tab-size:2}
+.prose > .highlight code{font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--code-text);white-space:pre}
+/* 缩进式代码块（Markdown 四个空格/Tab 产生、无 render hook 包装）兜底：限宽横滚，绝不把正文撑破 */
+.prose > pre{max-width:100%;margin:1.4em 0;padding:15px 18px;border:1px solid var(--code-border);border-radius:10px;background:var(--code-bg);overflow-x:auto;overscroll-behavior-x:contain;tab-size:2}
+.prose > pre code{font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--code-text);white-space:pre;background:none;padding:0}
 
 /* 提示块 shortcode */
 .notice{--notice-bg:var(--accent-soft);--notice-fg:var(--accent);display:flex;flex-direction:column;gap:2px;margin:1.3em 0;padding:12px 16px;border:1px solid var(--border);border-left:3px solid var(--notice-fg);border-radius:0 10px 10px 0;background:var(--notice-bg);font-size:15px;line-height:1.75;color:var(--text)}
@@ -389,7 +382,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 /* ===== 响应式 ===== */
 @media (max-width:1023px){
   .main,.post-layout{grid-template-columns:minmax(0,1fr)}
-  .post-layout > div{grid-column:auto;grid-row:auto;margin-inline:auto}
+  .post-layout > div{grid-column:auto;grid-row:auto}
   .side,.toc{display:none}
   .banner .banner-art{height:240px}
   .banner--slides{height:240px}
@@ -422,7 +415,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .prose{font-size:16px;line-height:1.85;margin-top:22px}
   .prose h2{font-size:21px;margin-top:1.9em}
   .prose h3{font-size:18px}
-  .code code{font-size:13px}
+  .code code,.prose > pre code{font-size:13px}
   .prevnext{grid-template-columns:1fr}
   .prevnext .next{text-align:left}
   .list-main{padding-bottom:48px}
