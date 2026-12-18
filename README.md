@@ -83,7 +83,7 @@
 3. **列表页 / 分类与标签**：`/posts/`（或 `content/posts/_index.md` 的标题）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式。
 4. **明暗双主题**：右上角太阳 / 月亮按钮切换；首次访问跟随系统偏好（`params.appearance.colorScheme` 可改为固定 `light` / `dark`）；选择写入 `localStorage` 的 `theme` 键。
 5. **客户端搜索**：`/` 键或顶栏搜索按钮打开；读取构建期生成的 `/index.json`，按标题 / 摘要 / 标签 / 分类做包含匹配；空结果与索引不可用都有文案提示。**需要 `[outputs] home` 包含 `JSON`**（见配置）。
-6. **阅读体验**：按正文字符数估算阅读时长（默认 400 字/分钟，可配）；长文自动生成目录（`h2`/`h3`，可在单页用 `toc: false` 关闭）；代码块带语言标签与复制按钮；`/` 快捷键唤起搜索；移动端导航抽屉支持 Esc 关闭；回到顶部。
+6. **阅读体验**：按正文字符数估算阅读时长（默认 400 字/分钟，可配）；长文自动生成目录（`h2`/`h3`，位置可用 `params.toc.position` 设为 `left` / `right` / `none`，也可在单页用 `toc: false` 关闭）；代码块带语言标签与复制按钮；`/` 快捷键唤起搜索；移动端导航抽屉支持 Esc 关闭；回到顶部。
 7. **i18n**：内置 `zh-cn` 与 `en` 两份文案；界面文案全部走 `i18n/`，新增语言只需复制一份 TOML 并保持 key 一致。
 8. **响应式**：≥1024 三栏（主内容 + 288px 侧栏）；768–1023 单栏并隐藏侧栏；≤767 折叠导航、缩略图 100×120、隐藏摘要。
 9. **无障碍与偏好**：跳转正文链接、语义地标、`aria-current`、可见 `:focus-visible`、`prefers-reduced-motion`、`prefers-contrast: more`、`forced-colors`、`prefers-reduced-transparency` 均有对应规则。
@@ -416,6 +416,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
   # ---------- 文章目录（params.toc） ----------
   [params.toc]
     enabled = true                   # false 全站关闭；单篇可用 Front Matter `toc: false` 覆盖
+    position = "right"               # right（右侧，默认）| left（左侧）| none（不显示目录，正文居中）
 
   # ---------- 评论区占位（params.comments） ----------
   [params.comments]
@@ -482,6 +483,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.sidebar.tagCount` | int | `12` | 小于 1 取 1，大于 30 取 30 |
 | `params.search.enabled` | bool | `true` | 缺 `[outputs] home JSON` 时搜索弹层提示索引不可用 |
 | `params.toc.enabled` | bool | `true` | 单篇 `toc: false` 优先生效 |
+| `params.toc.position` | string | `right` | 可选 `left`（左侧）/ `right`（右侧）/ `none`（关闭）；也兼容中文 `左侧` / `右侧` / `关闭` 与 `off` / `false`，非法值回退 `right`；≤1023 宽度下目录仍按原样隐藏 |
 | `params.comments.enabled` | bool | `false` | 关闭时不输出按钮与占位框 |
 | `params.reading.charsPerMinute` | int | `400` | ≤0 回退 400 |
 | `params.appearance.colorScheme` | string | `auto` | 非 `light/dark/auto` 回退 `auto` |
@@ -759,8 +761,10 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 1. 文章没有 `h2` / `h3` 标题（目录只收 h2–h3）；
 2. Front Matter 写了 `toc: false`；
-3. `params.toc.enabled = false`；
-4. 视口宽度 ≤1023（此时侧栏与目录整体隐藏）。
+3. `params.toc.enabled = false` 或 `params.toc.position = "none"`；
+4. 视口宽度 ≤1023（此时目录隐藏，正文单列）。
+
+目录想放左边就设 `params.toc.position = "left"`，想彻底不要就设 `"none"`（正文会自动居中加宽到 860px）。
 
 **Q：列表为空、首页没有文章？**
 
@@ -813,6 +817,10 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.2.0（2026-12-18）
+
+- 文章目录位置可配置：`params.toc.position = "right"`（默认）/ `"left"`（桌面端 288px 目录栏放到正文左侧，DOM 顺序不变）/ `"none"`（关闭目录，正文居中加宽）；`enabled = false` 与单篇 `toc: false` 仍然生效。
 
 ### v1.1.0（2026-12-18）
 

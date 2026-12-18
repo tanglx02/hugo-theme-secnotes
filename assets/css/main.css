@@ -231,6 +231,12 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .post-layout--single{grid-template-columns:minmax(0,1fr)}
 .post-layout > div{min-width:0}
 .post-layout--single > div{max-width:860px;margin-inline:auto;width:100%}
+/* 目录在左侧（params.toc.position = "left"）：桌面端把 288px 目录列放到左边，DOM 顺序不变 */
+@media (min-width:1024px){
+  .post-layout--toc-left{grid-template-columns:288px minmax(0,1fr)}
+  .post-layout--toc-left > div{grid-column:2;grid-row:1}
+  .post-layout--toc-left > .toc{grid-column:1;grid-row:1}
+}
 .article{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:34px;min-width:0}
 .article--page{margin:20px auto 0;max-width:860px}
 .author-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}

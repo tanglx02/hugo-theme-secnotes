@@ -2,7 +2,8 @@
   {{- $cfg := partial "config.html" . -}}
   {{- $isPost := in $cfg.sections .Section -}}
   {{- $rt := partial "reading-time.html" . -}}
-  {{- $tocOn := and $cfg.tocEnabled (ne .Params.toc false) -}}
+  {{- $tocPos := $cfg.tocPosition -}}
+  {{- $tocOn := and $cfg.tocEnabled (ne $tocPos "none") (ne .Params.toc false) -}}
   {{- $hasToc := and $tocOn (in .TableOfContents "<a href") -}}
   {{- $author := .Params.author | default $cfg.profile.name -}}
   {{- if $isPost }}
@@ -15,7 +16,7 @@
     </header>
   </section>
   <div class="wrap">
-    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ end }}">
+    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ end }}">
       <div>
         <article class="article">
           <div class="author-row">

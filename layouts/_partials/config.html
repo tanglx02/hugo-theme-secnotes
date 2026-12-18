@@ -69,6 +69,17 @@
 {{- end -}}
 {{- $tocEnabled := true -}}
 {{- if isset $toc "enabled" -}}{{- $tocEnabled = index $toc "enabled" -}}{{- end -}}
+{{- /* 目录位置：right（默认）| left | none（关闭）；也兼容中文与常见别名 */ -}}
+{{- $tocPositionRaw := index $toc "position" -}}
+{{- if not $tocPositionRaw -}}{{- $tocPositionRaw = index $params "tocposition" -}}{{- end -}}
+{{- $tocPosition := "right" -}}
+{{- with $tocPositionRaw -}}
+  {{- $tp := lower (strings.TrimSpace (printf "%v" .)) -}}
+  {{- if in (slice "left" "l" "sidebar-left" "左侧" "左边") $tp -}}{{- $tocPosition = "left" -}}
+  {{- else if in (slice "none" "no" "off" "false" "hide" "hidden" "disable" "disabled" "关闭" "取消" "无") $tp -}}{{- $tocPosition = "none" -}}
+  {{- else if in (slice "right" "r" "sidebar-right" "右侧" "右边") $tp -}}{{- $tocPosition = "right" -}}
+  {{- end -}}
+{{- end -}}
 {{- $commentsEnabled := false -}}
 {{- if isset $comments "enabled" -}}{{- $commentsEnabled = index $comments "enabled" -}}{{- end -}}
 
@@ -150,6 +161,7 @@
   "bannerInterval" $bannerInterval
   "defaultCategories" $defaultCategories
   "tocEnabled" $tocEnabled
+  "tocPosition" $tocPosition
   "commentsEnabled" $commentsEnabled
   "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))
   "sections" $sections

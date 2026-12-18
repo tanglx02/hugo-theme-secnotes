@@ -70,6 +70,7 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
   # ---------- 文章目录 ----------
   [params.toc]
     enabled = true
+    position = "right"               # right（右侧，默认）| left（左侧）| none（关闭目录）
 
   # ---------- 评论占位（主题不内置评论后端） ----------
   [params.comments]
