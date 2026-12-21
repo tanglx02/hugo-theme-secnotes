@@ -4,13 +4,13 @@
   {{- $posts := where site.RegularPages "Section" "in" $sections -}}
   {{- $posts = $posts.ByDate.Reverse -}}
   {{- $paginator := .Paginate $posts -}}
-  <div class="wrap wrap--home">
+  <div class="wrap">
     {{- if $cfg.homeBanner -}}
       {{ partial "banner.html" . }}
     {{- else -}}
       <h1 class="sr-only">{{ site.Title }}</h1>
     {{- end }}
-    <div class="main main--home">
+    <div class="main">
       <div class="feed">
         <div class="section-title">
           <h2><span class="bar" aria-hidden="true"></span>{{ i18n "latest_posts" }}</h2>
@@ -19,9 +19,9 @@
           {{- end }}
         </div>
         {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h3") }}
+        {{ partial "pagination.html" (dict "pager" $paginator) }}
       </div>
       {{ partial "sidebar.html" . }}
     </div>
-    {{ partial "pagination.html" (dict "pager" $paginator) }}
   </div>
 {{ end }}
