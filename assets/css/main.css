@@ -360,6 +360,30 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
 .prevnext strong{display:block;font-size:14px;font-weight:500;line-height:1.55;margin-top:4px;overflow-wrap:anywhere}
 .prevnext .next{text-align:right}
 .comment-slot{margin-top:22px;padding:26px;text-align:center;color:var(--muted);font-size:14px}
+/* ===== 评论区（Twikoo） ===== */
+.comments{margin-top:30px;padding-top:24px;border-top:1px solid var(--border)}
+.comments-title{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:16px}
+.comments-title .bar{width:4px;height:18px;border-radius:4px;background:var(--grad);display:inline-block;flex:none}
+.twikoo-wrap{min-height:72px}
+.comments-loading,.comments-noscript{color:var(--muted);font-size:14px;line-height:1.7;padding:10px 0}
+html[data-theme="dark"] .twikoo .tk-comments-container{color:var(--text)}
+html[data-theme="dark"] .twikoo .tk-nick,
+html[data-theme="dark"] .twikoo .tk-content,
+html[data-theme="dark"] .twikoo .tk-comments-title,
+html[data-theme="dark"] .twikoo .tk-comments-count{color:var(--text)}
+html[data-theme="dark"] .twikoo .tk-meta,
+html[data-theme="dark"] .twikoo .tk-meta-input,
+html[data-theme="dark"] .twikoo .tk-footer,
+html[data-theme="dark"] .twikoo .tk-placeholder{color:var(--muted)}
+html[data-theme="dark"] .twikoo .tk-input,
+html[data-theme="dark"] .twikoo .el-textarea__inner,
+html[data-theme="dark"] .twikoo .el-input__inner{background:var(--surface-2);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .twikoo .tk-comment{background:var(--surface-2);border-color:var(--border)}
+html[data-theme="dark"] .twikoo .tk-action-link{color:var(--accent)}
+@media (max-width:767px){
+  .comments{margin-top:24px;padding-top:20px}
+  .comments-title{font-size:17px}
+}
 
 /* 文章侧栏：作者卡 + 目录卡整体粘性，限高后独立滚动 */
 .toc{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 112px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}

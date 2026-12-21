@@ -78,8 +78,11 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
 
   # ---------- 评论占位（主题不内置评论后端） ----------
   [params.comments]
-    enabled = true
-    note = "评论区由第三方评论系统（如 Giscus / utterances）提供，本主题不内置评论后端。"
+    enabled = false
+    provider = "placeholder"         # twikoo | placeholder
+    # envId = "https://twikoo.example.com"   # Twikoo 后端地址（provider = "twikoo" 时必填）
+    # lang = "zh-CN"
+    note = "评论区由第三方评论系统（如 Twikoo）提供，本主题不内置评论后端。"
 
   # ---------- 阅读时长 ----------
   [params.reading]

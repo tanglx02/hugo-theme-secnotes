@@ -211,3 +211,12 @@ other = "页面"
 
 [timeline]
 other = "文章时间线"
+
+[comments_loading]
+other = "评论加载中…"
+
+[comments_load_failed]
+other = "评论加载失败，请刷新页面重试。"
+
+[comments_noscript]
+other = "评论功能需要启用 JavaScript，请启用后刷新页面。"

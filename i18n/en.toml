@@ -211,3 +211,12 @@ other = "Page"
 
 [timeline]
 other = "Article timeline"
+
+[comments_loading]
+other = "Loading comments…"
+
+[comments_load_failed]
+other = "Failed to load comments. Please refresh and try again."
+
+[comments_noscript]
+other = "Comments require JavaScript. Please enable it and refresh the page."

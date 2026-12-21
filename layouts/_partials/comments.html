@@ -1,0 +1,58 @@
+{{- $cfg := partial "config.html" . -}}
+{{- if and $cfg.commentsEnabled (eq $cfg.commentsProvider "twikoo") $cfg.commentsEnvId -}}
+<section class="comments" id="comments" aria-label="{{ i18n "comments" }}">
+  <h2 class="comments-title"><span class="bar" aria-hidden="true"></span>{{ i18n "comments" }}</h2>
+  <div id="twikoo" class="twikoo-wrap" aria-live="polite" data-fail="{{ i18n "comments_load_failed" }}"><p class="comments-loading">{{ i18n "comments_loading" }}</p></div>
+  <noscript><p class="comments-noscript">{{ i18n "comments_noscript" }}</p></noscript>
+</section>
+{{- $js := $cfg.commentsJs -}}
+{{- if not (or (hasPrefix $js "http://") (hasPrefix $js "https://") (hasPrefix $js "//") (hasPrefix $js "/")) -}}
+  {{- $js = $js | relURL -}}
+{{- end }}
+<script src="{{ $js }}" defer></script>
+<script>
+(function () {
+  var envId = {{ $cfg.commentsEnvId | jsonify | safeJS }};
+  var lang = {{ $cfg.commentsLang | jsonify | safeJS }};
+  var el = document.getElementById('twikoo');
+  if (!el) return;
+  var loading = el.querySelector('.comments-loading');
+  function removeLoading() {
+    if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+    loading = null;
+  }
+  function updateCount() {
+    var n = document.getElementById('comment-count');
+    if (!n || !window.twikoo || typeof window.twikoo.getCommentsCount !== 'function') return;
+    try {
+      Promise.resolve(window.twikoo.getCommentsCount({ urls: [location.pathname] })).then(function (res) {
+        if (res && res[0] && typeof res[0].count === 'number') {
+          n.textContent = String(res[0].count);
+          n.hidden = false;
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function boot() {
+    if (!window.twikoo) { if (loading) loading.textContent = el.getAttribute('data-fail') || ''; return; }
+    try {
+      Promise.resolve(window.twikoo.init({
+        envId: envId,
+        el: '#twikoo',
+        lang: lang,
+        path: location.pathname
+      })).then(function () {
+        removeLoading();
+        updateCount();
+      }).catch(function () {
+        if (loading) loading.textContent = el.getAttribute('data-fail') || '';
+      });
+    } catch (e) {
+      if (loading) loading.textContent = el.getAttribute('data-fail') || '';
+    }
+  }
+  if (document.readyState === 'complete') { setTimeout(boot, 0); }
+  else { window.addEventListener('load', boot, { once: true }); }
+})();
+</script>
+{{- end -}}

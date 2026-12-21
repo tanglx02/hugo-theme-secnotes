@@ -87,6 +87,18 @@
 {{- end -}}
 {{- $commentsEnabled := false -}}
 {{- if isset $comments "enabled" -}}{{- $commentsEnabled = index $comments "enabled" -}}{{- end -}}
+{{- /* 评论系统：provider = placeholder（默认占位框）| twikoo（读取 envid / env / env_id） */ -}}
+{{- $commentsProvider := "placeholder" -}}
+{{- with index $comments "provider" -}}{{- $commentsProvider = lower (strings.TrimSpace (printf "%v" .)) -}}{{- end -}}
+{{- $commentsEnvId := "" -}}
+{{- with index $comments "envid" -}}{{- $commentsEnvId = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+{{- if not $commentsEnvId -}}{{- with index $comments "env" -}}{{- $commentsEnvId = strings.TrimSpace (printf "%v" .) -}}{{- end -}}{{- end -}}
+{{- if not $commentsEnvId -}}{{- with index $comments "env_id" -}}{{- $commentsEnvId = strings.TrimSpace (printf "%v" .) -}}{{- end -}}{{- end -}}
+{{- if and (eq $commentsProvider "placeholder") $commentsEnvId -}}{{- $commentsProvider = "twikoo" -}}{{- end -}}
+{{- $commentsLang := "zh-CN" -}}
+{{- with index $comments "lang" -}}{{- $commentsLang = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+{{- $commentsJs := "js/twikoo.min.js" -}}
+{{- with index $comments "js" -}}{{- $commentsJs = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
 
 {{- /* 列表缩略图开关：params.thumbnails.enabled（也兼容 params.thumbnails 直接写布尔）；缺省 true */ -}}
 {{- $thumbsEnabled := true -}}
@@ -268,6 +280,10 @@
   "tocPosition" $tocPosition
   "thumbsEnabled" $thumbsEnabled
   "commentsEnabled" $commentsEnabled
+  "commentsProvider" $commentsProvider
+  "commentsEnvId" $commentsEnvId
+  "commentsLang" $commentsLang
+  "commentsJs" $commentsJs
   "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))
   "sections" $sections
   "colorScheme" $colorScheme

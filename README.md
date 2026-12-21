@@ -428,10 +428,16 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
     enabled = true                   # false 全站关闭；单篇可用 Front Matter `toc: false` 覆盖
     position = "right"               # right（右侧，默认）| left（左侧）| none（不显示目录，正文居中）
 
-  # ---------- 评论区占位（params.comments） ----------
+  # ---------- 评论区（params.comments） ----------
+  # provider = "twikoo" 时启用 Twikoo 评论（前端脚本已自托管在 static/js/twikoo.min.js）
+  # provider = "placeholder"（默认）时只显示一个占位说明框
   [params.comments]
-    enabled = false                  # 默认关闭；true 时文章页显示一个评论占位框（不内置评论后端）
-    note = "评论区由第三方评论系统提供。"   # 占位框里的提示文案
+    enabled = false                  # 默认关闭；true 时文章页显示评论区（关于等独立页不显示）
+    provider = "twikoo"              # twikoo | placeholder
+    envId = "https://twikoo.example.com"  # Twikoo 后端地址（Cloudflare Worker 自定义域名或 CloudBase envId）
+    lang = "zh-CN"                   # 评论界面语言
+    # js = "js/twikoo.min.js"        # 可选：自定义 Twikoo 脚本地址（默认主题自带的 v2.0.20）
+    note = "评论区由第三方评论系统提供。"   # provider=placeholder 时的占位文案
 
   # ---------- 阅读时长（params.reading） ----------
   [params.reading]
@@ -535,7 +541,11 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.search.enabled` | bool | `true` | 缺 `[outputs] home JSON` 时搜索弹层提示索引不可用 |
 | `params.toc.enabled` | bool | `true` | 单篇 `toc: false` 优先生效 |
 | `params.toc.position` | string | `right` | 可选 `left`（左侧）/ `right`（右侧）/ `none`（关闭）；也兼容中文 `左侧` / `右侧` / `关闭` 与 `off` / `false`，非法值回退 `right`；≤1023 宽度下目录仍按原样隐藏 |
-| `params.comments.enabled` | bool | `false` | 关闭时不输出按钮与占位框 |
+| `params.comments.enabled` | bool | `false` | 关闭时不输出评论按钮与评论区；开启后仅文章页渲染（独立页不渲染） |
+| `params.comments.provider` | string | `placeholder` | `twikoo` 启用 Twikoo（读取 `envId`）；`placeholder` 保持旧版占位说明框；填了 `envId` 未写 `provider` 时自动按 `twikoo` 处理 |
+| `params.comments.envId` | string | 空 | Twikoo 后端地址：Cloudflare Workers 自定义域名 / CloudBase 环境 ID / Vercel 地址（含 `https://`）；也兼容 `env` / `env_id` |
+| `params.comments.lang` | string | `zh-CN` | 传给 `twikoo.init` 的界面语言 |
+| `params.comments.js` | string | `js/twikoo.min.js` | Twikoo 前端脚本地址（默认主题自托管 `twikoo@2.0.20`，不依赖外部 CDN） |
 | `params.reading.charsPerMinute` | int | `400` | ≤0 回退 400 |
 | `params.appearance.colorScheme` | string | `auto` | 非 `light/dark/auto` 回退 `auto` |
 | `params.favicon.path` | string | `favicon.svg`（主题内置） | 站内路径或 `https://` 直链；`.svg` / `.png` / `.ico` / `.webp` / `.gif` 自动识别 `type`；也兼容直接写 `params.favicon = "/x.png"` |
@@ -874,9 +884,21 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 
 不会。这是纯静态主题，没有后端；这三个数字来自你文章 Front Matter 的手写值，用于展示或「热门文章」排序（按 `views` 从高到低）。不填就整项省略，不会显示 0。
 
-**Q：评论框能直接评论吗？**
+**Q：怎么接入 Twikoo 评论？**
 
-不能。`params.comments.enabled = true` 只是显示一个占位说明框（文案可配 `params.comments.note`），本主题不内置评论后端；需要评论请自行接入 Giscus / utterances 等第三方并覆盖 `layouts/page.html` 里 `#comments` 区块。
+1. 按 [Twikoo 官方文档](https://twikoo.js.org/backend.html) 部署后端（Cloudflare Workers + D1、私有部署、云开发等任意一种）。
+2. 在 `hugo.toml` 配置：
+   ```toml
+   [params.comments]
+     enabled = true
+     provider = "twikoo"
+     envId = "https://你的-twikoo-域名"
+     lang = "zh-CN"
+   ```
+3. 重新构建即可。前端脚本默认使用主题自带的 `static/js/twikoo.min.js`（v2.0.20，不请求外部 CDN）；评论路径默认取当前 URL 的 `pathname`；顶部评论按钮的评论数会通过 `twikoo.getCommentsCount` 动态获取，获取失败时自动隐藏数字。
+4. 首次打开文章页评论区，点「管理」设置管理员密码即可管理评论；评论数据存放在你的 Twikoo 后端（D1 / MongoDB / 文件库），邮件通知等在后端管理面板配置。
+
+不接 Twikoo 时：`enabled = true` + `provider = "placeholder"` 仍只显示占位说明框（文案可配 `params.comments.note`）。
 
 **Q：中文标题的 URL 是一长串百分号编码？**
 
@@ -898,6 +920,11 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.7.0（2026-12-21）
+
+- 新增 Twikoo 评论支持：`[params.comments]` 新增 `provider = "twikoo"`、`envId`、`lang`、`js`；文章页渲染评论区容器并自托管 `static/js/twikoo.min.js`（twikoo@2.0.20，无外部 CDN 依赖），顶部评论按钮动态获取评论数；独立页不加载评论脚本；保留 `placeholder` 占位模式兼容旧配置。
+- 评论区样式适配主题卡片与明暗主题，移动端间距收紧；新增中英文加载/失败/无脚本提示文案。
 
 ### v1.6.0（2026-12-21）
 
@@ -986,7 +1013,7 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 ## 已知限制
 
 - **搜索**是纯客户端线性过滤（标题 / 摘要 / 标签 / 分类的包含匹配），适合几十到几百篇文章；不做分词、不做拼写纠错，最多展示前 8 条结果。索引只含摘要（最多约 180 字），不搜全文。
-- **统计与评论**：`views` / `likes` / `comment_count` 均为手写 Front Matter；评论只有占位框，没有评论后端。
+- **统计与评论**：`views` / `likes` / `comment_count` 均为手写 Front Matter；评论可选接入 Twikoo（需自备后端，如 Cloudflare Workers + D1 / 私有部署），不接时仅显示占位框；评论数（`comment-count`）在 Twikoo 模式下由接口动态获取。
 - **目录**默认只收 `h2`–`h3`（取决于站点 `[markup.tableOfContents]` 配置）；≤1023 宽度侧栏 / 目录隐藏。
 - **主题切换**只在首次加载时读系统偏好；页面打开期间系统切换深浅色不会自动跟随（手动点击按钮不受影响）。
 - **分类 / 标签 URL**：中文 term 会产生百分号编码的地址（Hugo 默认行为）。
