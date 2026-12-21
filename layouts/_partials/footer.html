@@ -14,5 +14,8 @@
       {{- end }}
       {{- end }}
     </nav>
+    {{- with $cfg.icp }}
+    <div class="footer-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ . }}</a></div>
+    {{- end }}
   </div>
 </footer>

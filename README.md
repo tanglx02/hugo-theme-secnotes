@@ -80,7 +80,7 @@
 
 1. **首页**：横幅（默认原创内联 SVG 插画；也可在 `params.home.bannerImages` 填多张图片直链，按天 / 周 / 月自动轮换）+「最新文章」左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 分类目录 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
 2. **文章页**：1400px 宽容器 + 简洁的标题区（分类徽章 / 标题 / 日期 · 阅读时长 · 作者，跟随明暗主题；仅配置 `cover` 图时才叠加图片蒙层与白字）、阅读进度条、宽幅正文卡片（1440 视口约 1048px）、侧栏作者卡 + 粘性目录卡（标题「本文目录」+ 阅读进度百分比，随滚动高亮）、斜体感标签行、上一篇 / 下一篇、评论占位；`params.toc.position` 可选 `left` / `right` / `none`。
-3. **列表页 / 分类与标签**：`/posts/`（保留分类筛选 chips）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式；首页的分类筛选改为侧栏「分类目录」卡片（分类名 + 文章数）。
+3. **列表页 / 分类与标签**：`/posts/` 为按年份分组的**时间线**视图（日期 · 标题 · 分类 · 阅读时长，保留筛选 chips 与分页）；`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 沿用卡片列表与缩略图规则；首页的分类筛选改为侧栏「分类目录」卡片（分类名 + 文章数）。
 4. **明暗双主题**：右上角太阳 / 月亮按钮切换；首次访问跟随系统偏好（`params.appearance.colorScheme` 可改为固定 `light` / `dark`）；选择写入 `localStorage` 的 `theme` 键。
 5. **客户端搜索**：`/` 键或顶栏搜索按钮打开；读取构建期生成的 `/index.json`，按标题 / 摘要 / 标签 / 分类做包含匹配；空结果与索引不可用都有文案提示。**需要 `[outputs] home` 包含 `JSON`**（见配置）。
 6. **阅读体验**：按正文字符数估算阅读时长（默认 400 字/分钟，可配）；长文自动生成目录（`h2`/`h3`，位置可用 `params.toc.position` 设为 `left` / `right` / `none`，也可在单页用 `toc: false` 关闭）；代码块带语言标签与复制按钮；`/` 快捷键唤起搜索；移动端导航抽屉支持 Esc 关闭；回到顶部。
@@ -88,6 +88,7 @@
 8. **响应式**：≥1024 三栏（主内容 + 288px 侧栏）；768–1023 单栏并隐藏侧栏；≤767 折叠导航、缩略图 100×120、隐藏摘要。
 9. **无障碍与偏好**：跳转正文链接、语义地标、`aria-current`、可见 `:focus-visible`、`prefers-reduced-motion`、`prefers-contrast: more`、`forced-colors`、`prefers-reduced-transparency` 均有对应规则。
 10. **零前端依赖**：没有 jQuery、没有 Google Fonts、没有外部图片；样式与脚本由 Hugo Pipes 合并、压缩并带内容指纹 + SRI。
+11. **站点标识**：Favicon 可在 `params.favicon` 自由替换（路径或直链，按扩展名自动识别 `svg / ico / png / webp / gif`，可另配 iOS 主屏图标）；页脚最下方可按配置显示 ICP 备案号（`params.footer.icp`，留空不显示）。
 
 ## 环境要求
 
@@ -439,6 +440,16 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
   [params.appearance]
     colorScheme = "auto"             # auto | light | dark；非法值回退 auto
 
+  # ---------- 站点图标 Favicon（可自由替换） ----------
+  [params.favicon]
+    path = "/favicon.svg"            # 站内路径（放 static/ 下）或 https 直链；可换 .ico / .png / .svg
+    # type = "image/svg+xml"         # 可选；留空按扩展名自动判断
+    # apple = "/apple-touch-icon.png" # 可选：iOS 添加到主屏的图标
+
+  # ---------- 页脚备案号（可选，留空不显示） ----------
+  [params.footer]
+    icp = ""                         # 例如 "滇ICP备xxxxxxxx号-1"；显示在页脚最下方并链接到 beian.miit.gov.cn
+
 # ==========================================================================
 # 菜单
 # ==========================================================================
@@ -500,6 +511,10 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.comments.enabled` | bool | `false` | 关闭时不输出按钮与占位框 |
 | `params.reading.charsPerMinute` | int | `400` | ≤0 回退 400 |
 | `params.appearance.colorScheme` | string | `auto` | 非 `light/dark/auto` 回退 `auto` |
+| `params.favicon.path` | string | `favicon.svg`（主题内置） | 站内路径或 `https://` 直链；`.svg` / `.png` / `.ico` / `.webp` / `.gif` 自动识别 `type`；也兼容直接写 `params.favicon = "/x.png"` |
+| `params.favicon.type` | string | 按扩展名推断 | 可选，手动指定 `<link rel="icon" type>` |
+| `params.favicon.apple` | string | 空 | 可选，iOS 主屏图标（`apple-touch-icon`） |
+| `params.footer.icp` | string | 空 | ICP 备案号（也兼容 `params.icp`）；非空时显示在页脚最下方并链接到 `https://beian.miit.gov.cn/`，留空整行不渲染 |
 
 **最常用的三行改写**
 
@@ -599,7 +614,7 @@ draft: false
   ```
 
   首页和列表就会同时聚合两个 section；菜单里再加一个 `pageRef = "/notes"` 即可。
-- **独立页**：`content/about.md` → `/about/`。它使用主题的「普通页面」布局（页头 + 宽 860px 的正文卡片，无渐变头图、无目录）。
+- **独立页**：`content/about.md` → `/about/`。使用与文章页相同的宽版布局（标题区 + 宽幅正文卡片 + 右侧作者卡 / 本页目录，目录位置同样跟随 `params.toc.position`）；页内如果没有 `h2`/`h3` 标题则正文自动单列居中加宽。
 - **列表页标题与描述**：写在各 section 的 `_index.md`（如 `content/posts/_index.md` 的 `title: "文章归档"`）。
 - **分类页 / 标签页标题**：写 `content/categories/_index.md` 与 `content/tags/_index.md`。
 - **菜单**：顶栏 `[[menus.main]]`、页脚 `[[menus.footer]]`；`pageRef` 指向内容路径，`url` 直接写地址（外链、`/index.xml` 等）。
@@ -806,6 +821,11 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 按顺序取：Front Matter 的 `cover` → 正文里第一张有效图片（`![](...)` 或 `<img>`，自动跳过 `src="#"` 等占位）→ 都没有则**不显示缩略图**，文章直接占满整行。封面可填站内绝对路径（把图片放 `static/images/cover.jpg`，写 `cover: "/images/cover.jpg"`）或完整 `https://` 地址。旧版的渐变数字占位图（`cover_text` + `cover_style`）已移除。
 
+**Q：怎么换 Favicon / 加 ICP 备案号？**
+
+Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`），在 `hugo.toml` 设 `[params.favicon] path = "/images/favicon.png"`；也可以直接填 `https://` 直链，或简写成 `params.favicon = "/favicon.ico"`。类型按扩展名自动识别，需要时用 `type` 覆盖；`apple` 可另配 iOS 主屏图标。
+备案号：`[params.footer] icp = "滇ICP备xxxxxxxx号-1"`，留空则不显示；填写后显示在页脚最下方，自动链接到工信部备案系统。
+
 **Q：`views`、`likes`、`comment_count` 会自动统计吗？**
 
 不会。这是纯静态主题，没有后端；这三个数字来自你文章 Front Matter 的手写值，用于展示或「热门文章」排序（按 `views` 从高到低）。不填就整项省略，不会显示 0。
@@ -834,6 +854,14 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.5.0（2026-12-21）
+
+- 独立页（如 `/about/`）改用与文章页一致的宽版布局：标题区 + 宽幅正文卡片 + 右侧作者卡 / 本页目录（目录位置跟随 `params.toc.position`，≤1023 自动隐藏侧栏）。
+- `/posts/` 文章页改为**时间线**视图：按年份分组，每条显示日期（月-日）、标题、分类徽章与阅读时长；保留分类筛选 chips 与分页；分类 / 标签 term 列表仍使用卡片缩略图。
+- 页脚支持可选 ICP 备案号：`params.footer.icp`（兼容 `params.icp`），留空不显示；设置后在页脚最下方显示并自动链接到 `https://beian.miit.gov.cn/`。
+- Favicon 可配置：`params.favicon.path`（或直接写字符串 / `url` / `href`）自由替换站点图标，支持 `.svg` / `.png` / `.ico` / `.webp` / `.gif` 自动判断类型，可选 `type` 与 `apple` 主屏图标；缺省仍使用主题内置 `favicon.svg`。
+- 新增 `params.thumbnails.enabled` 缩略图开关（默认 `true`）与统一取图 partial `thumb-src.html`（`cover` → 正文第一张有效图片 → 不显示）；旧版 `cover_text` / `cover_style` 渐变数字占位缩略图移除；默认菜单增加「首页」。
 
 ### v1.4.6（2026-12-21）
 

@@ -44,7 +44,11 @@
     </div>
     <div class="list-main">
       {{ partial "category-filters.html" (dict "page" . "cfg" $cfg) }}
+      {{- if and (eq .Kind "section") (in $cfg.sections .Section) }}
+      {{ partial "timeline.html" (dict "pages" $paginator.Pages) }}
+      {{- else }}
       {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h2") }}
+      {{- end }}
       {{ partial "pagination.html" (dict "pager" $paginator) }}
     </div>
   </div>

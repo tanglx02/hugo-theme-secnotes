@@ -9,6 +9,8 @@
 {{- $comments := $params.comments | default dict -}}
 {{- $toc := $params.toc | default dict -}}
 {{- $thumbRaw := index $params "thumbnails" -}}
+{{- $footerRaw := $params.footer | default dict -}}
+{{- $faviconRaw := index $params "favicon" -}}
 
 {{- /* 布尔：缺省为 true；显式 false 才关闭 */ -}}
 {{- $searchEnabled := true -}}
@@ -123,6 +125,41 @@
   {{- $avatarImageStr = $avatarStr -}}
 {{- end -}}
 
+{{- /* 页脚备案号：params.footer.icp（兼容 params.icp）；留空不显示 */ -}}
+{{- $icp := "" -}}
+{{- with index $footerRaw "icp" -}}{{- $icp = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+{{- if not $icp -}}{{- with index $params "icp" -}}{{- $icp = strings.TrimSpace (printf "%v" .) -}}{{- end -}}{{- end -}}
+
+{{- /* Favicon：params.favicon 可写字符串路径，或 [params.favicon] path/type/apple 表；缺省主题自带 favicon.svg */ -}}
+{{- $favicon := "favicon.svg" -}}
+{{- $faviconType := "" -}}
+{{- $appleIcon := "" -}}
+{{- with $faviconRaw -}}
+  {{- if reflect.IsMap $faviconRaw -}}
+    {{- with index $faviconRaw "path" -}}{{- $favicon = printf "%v" . -}}{{- end -}}
+    {{- if eq $favicon "favicon.svg" -}}
+      {{- with index $faviconRaw "url" -}}{{- $favicon = printf "%v" . -}}{{- end -}}
+      {{- with index $faviconRaw "href" -}}{{- $favicon = printf "%v" . -}}{{- end -}}
+    {{- end -}}
+    {{- with index $faviconRaw "type" -}}{{- $faviconType = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+    {{- with index $faviconRaw "apple" -}}{{- $appleIcon = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+    {{- if not $appleIcon -}}{{- with index $faviconRaw "appletouchicon" -}}{{- $appleIcon = strings.TrimSpace (printf "%v" .) -}}{{- end -}}{{- end -}}
+  {{- else -}}
+    {{- $favicon = printf "%v" $faviconRaw -}}
+  {{- end -}}
+{{- end -}}
+{{- $favicon = strings.TrimSpace $favicon -}}
+{{- if not $favicon -}}{{- $favicon = "favicon.svg" -}}{{- end -}}
+{{- if not $faviconType -}}
+  {{- $ext := lower (path.Ext $favicon) -}}
+  {{- if eq $ext ".svg" -}}{{- $faviconType = "image/svg+xml" -}}
+  {{- else if eq $ext ".png" -}}{{- $faviconType = "image/png" -}}
+  {{- else if or (eq $ext ".ico") (eq $ext ".cur") -}}{{- $faviconType = "image/x-icon" -}}
+  {{- else if eq $ext ".webp" -}}{{- $faviconType = "image/webp" -}}
+  {{- else if eq $ext ".gif" -}}{{- $faviconType = "image/gif" -}}
+  {{- end -}}
+{{- end -}}
+
 {{- $profile := dict
   "name" (index $profileRaw "name")
   "bio" (index $profileRaw "bio")
@@ -180,4 +217,8 @@
   "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))
   "sections" $sections
   "colorScheme" $colorScheme
+  "icp" $icp
+  "favicon" $favicon
+  "faviconType" $faviconType
+  "appleIcon" $appleIcon
 ) -}}

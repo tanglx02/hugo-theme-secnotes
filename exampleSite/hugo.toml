@@ -89,6 +89,16 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
   [params.appearance]
     colorScheme = "auto"             # auto | light | dark
 
+  # ---------- 站点图标 Favicon（可自由替换） ----------
+  [params.favicon]
+    path = "/favicon.svg"            # 站内路径或 https 直链；支持 .ico / .png / .svg
+    # type = "image/svg+xml"         # 可选；留空按扩展名自动判断
+    # apple = "/apple-touch-icon.png" # 可选：iOS 主屏图标
+
+  # ---------- 页脚备案号（可选，留空不显示） ----------
+  [params.footer]
+    icp = ""                         # 例如 "滇ICP备xxxxxxxx号-1"；显示在页脚最下方并链接到 beian.miit.gov.cn
+
 [menus]
   [[menus.main]]
     name = "首页"

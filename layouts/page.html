@@ -85,14 +85,27 @@
     </div>
   </div>
   {{- else }}
-  <div class="wrap">
-    <div class="page-head">
-      <h1>{{ .Title }}</h1>
-      {{- with .Description }}<p>{{ . }}</p>{{ end }}
+  <div class="reading-progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <section class="post-hero">
+    <div class="wrap wrap--article">
+      <header>
+        <p class="hero-eyebrow">{{ i18n "page_label" }}</p>
+        <h1>{{ .Title }}</h1>
+        {{- with .Description }}
+        <div class="hero-meta"><span>{{ . }}</span></div>
+        {{- end }}
+      </header>
     </div>
-    <article class="article article--page">
-      <div class="prose">{{ .Content }}</div>
-    </article>
+  </section>
+  <div class="wrap wrap--article">
+    <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ else }} post-layout--toc-right{{ end }}">
+      <div>
+        <article class="article">
+          <div class="prose">{{ .Content }}</div>
+        </article>
+      </div>
+      {{- if $hasToc }}{{ partial "toc.html" . }}{{ end }}
+    </div>
   </div>
   {{- end }}
 {{ end }}

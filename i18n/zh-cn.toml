@@ -205,3 +205,9 @@ other = "还没有文章使用这个分类"
 
 [post_label]
 other = "文章"
+
+[page_label]
+other = "页面"
+
+[timeline]
+other = "文章时间线"

@@ -1,0 +1,29 @@
+{{- $pages := .pages -}}
+{{- if $pages -}}
+<ol class="timeline" aria-label="{{ i18n "timeline" }}">
+  {{- range $pages.GroupByDate "2006" }}
+  <li class="tl-group">
+    <h2 class="tl-year">{{ .Key }}</h2>
+    <ol class="tl-list">
+      {{- range .Pages }}
+      <li class="tl-item">
+        <time class="tl-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-main">
+          <a class="tl-title" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+          <div class="tl-meta">
+            {{- range first 1 (.GetTerms "categories") }}
+            <a class="cat-badge" href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>
+            {{- end }}
+            <span>{{ i18n "min_read" (dict "Count" (partial "reading-time.html" .)) }}</span>
+          </div>
+        </div>
+      </li>
+      {{- end }}
+    </ol>
+  </li>
+  {{- end }}
+</ol>
+{{- else -}}
+<p class="empty-state">{{ i18n "no_posts" }}</p>
+{{- end -}}

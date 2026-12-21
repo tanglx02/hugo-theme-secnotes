@@ -16,7 +16,18 @@
 {{- with site.Home.OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">
 {{- end }}
-<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+{{- $iconHref := $cfg.favicon -}}
+{{- if not (or (hasPrefix $iconHref "http://") (hasPrefix $iconHref "https://") (hasPrefix $iconHref "//") (hasPrefix $iconHref "/")) -}}
+  {{- $iconHref = $iconHref | relURL -}}
+{{- end -}}
+<link rel="icon" href="{{ $iconHref }}"{{ with $cfg.faviconType }} type="{{ . }}"{{ end }}>
+{{- with $cfg.appleIcon }}
+{{- $appleHref := . -}}
+{{- if not (or (hasPrefix $appleHref "http://") (hasPrefix $appleHref "https://") (hasPrefix $appleHref "//") (hasPrefix $appleHref "/")) -}}
+  {{- $appleHref = $appleHref | relURL -}}
+{{- end }}
+<link rel="apple-touch-icon" href="{{ $appleHref }}">
+{{- end }}
 <meta name="theme-color" content="#F6F7FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 
