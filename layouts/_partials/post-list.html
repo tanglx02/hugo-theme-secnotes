@@ -1,16 +1,11 @@
 {{- $pages := .pages -}}
 {{- $level := .level | default "h3" -}}
-{{- $compact := .compact | default false -}}
 {{- if $pages -}}
 <div class="posts">
   {{- range $i, $p := $pages }}
-  {{- if $compact }}
-  {{ partial "post-row-compact.html" (dict "page" $p "index" $i) }}
-  {{- else }}
   {{ partial "post-row.html" (dict "page" $p "index" $i "level" $level) }}
-  {{- end }}
   {{- end }}
 </div>
 {{- else -}}
-<p class="empty-state"><span class="empty-no" aria-hidden="true">00</span>{{ i18n "no_posts" }}</p>
+<p class="empty-state">{{ i18n "no_posts" }}</p>
 {{- end -}}

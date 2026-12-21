@@ -1,14 +1,10 @@
-{{- /* 代码块：语言标签 .code-lang（大写由 CSS）+ 复制按钮 .copy */ -}}
-{{- $lang := lower (strings.TrimSpace (printf "%v" (.Type | default "text"))) -}}
-{{- $map := dict "sh" "bash" "zsh" "bash" "py" "python" "js" "javascript" "plain" "text" "plaintext" "text" "txt" "text" "text" "text" "" "text" -}}
-{{- if isset $map $lang -}}{{- $lang = index $map $lang -}}{{- end -}}
-{{- if not $lang -}}{{- $lang = "text" -}}{{- end -}}
+{{- $lang := .Type | default "text" -}}
 {{- $opts := dict "noClasses" false "lineNos" false -}}
 {{- $result := transform.Highlight .Inner $lang $opts -}}
 <div class="code">
   <div class="code-head">
-    <span class="code-lang">{{ $lang }}</span>
-    <button type="button" class="copy" aria-label="{{ i18n "copy_code" }}">{{ i18n "copy_short" }}</button>
+    <span>{{ $lang }}</span>
+    <button type="button" class="copy" aria-label="{{ i18n "copy_code" }}">{{ i18n "copy" }}</button>
   </div>
   {{ $result }}
 </div>

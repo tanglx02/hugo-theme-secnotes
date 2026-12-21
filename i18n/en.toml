@@ -18,28 +18,13 @@ other = "Search keyword"
 other = "Search titles, tags…"
 
 [search_hint]
-other = "Type to search instantly; separate keywords with spaces · Esc to close"
+other = "Type a keyword and press Enter to search."
 
 [search_no_results]
 other = "No matching articles"
 
 [search_error]
 other = "Search index is unavailable. Make sure \"JSON\" is included in [outputs] home in your site config."
-
-[search_count]
-other = "Found {{ .Count }} related articles"
-
-[searching]
-other = "Searching…"
-
-[search_empty_for]
-other = "No articles match “{{ .Query }}”. Try a shorter keyword."
-
-[search_unavailable]
-other = "Search is temporarily unavailable. Please try again later."
-
-[search_more]
-other = "Showing the first 8 results of {{ .Count }}"
 
 [close]
 other = "Close"
@@ -65,12 +50,6 @@ other = "Close navigation menu"
 [latest_posts]
 other = "Latest posts"
 
-[featured]
-other = "Featured"
-
-[featured_posts]
-other = "Featured posts"
-
 [more]
 other = "More"
 
@@ -84,7 +63,7 @@ other = "Category filters"
 other = "No posts yet. Write your first one!"
 
 [pinned]
-other = "Pinned"
+other = "TOP"
 
 [author_info]
 other = "Author"
@@ -116,14 +95,8 @@ other = "Contents"
 [toc_nav]
 other = "On this page"
 
-[toc_count]
-other = "{{ .Count }} sections"
-
 [published_on]
 other = "Published {{ .Date }}"
-
-[read_on]
-other = "Updated {{ .Date }}"
 
 [read_count]
 other = "{{ .Count }} reads"
@@ -155,23 +128,14 @@ other = "Copy"
 [copy_code]
 other = "Copy code"
 
-[copy_short]
-other = "COPY"
-
 [copied]
 other = "Copied"
-
-[copied_short]
-other = "COPIED"
 
 [code_copied]
 other = "Code copied"
 
 [link_copied]
 other = "Link copied"
-
-[copy_section_link]
-other = "Copy link to this section"
 
 [liked_msg]
 other = "Liked"
@@ -191,9 +155,6 @@ other = "Page {{ .Current }} / {{ .Total }}"
 [pagination]
 other = "Pagination"
 
-[pagination_label]
-other = "Pagination: page {{ .Current }} of {{ .Total }}"
-
 [posts_count]
 other = "{{ .Count }} posts"
 
@@ -202,15 +163,6 @@ other = "Sorted by publish date"
 
 [terms_count]
 other = "{{ .Count }} terms"
-
-[categories_summary]
-other = "{{ .Terms }} categories · {{ .Posts }} posts"
-
-[tags_summary]
-other = "{{ .Terms }} tags · {{ .Posts }} posts"
-
-[terms_sorted_by_date]
-other = "{{ .Count }} posts · newest first"
 
 [prev_post]
 other = "Previous"
@@ -249,52 +201,7 @@ other = "Site banner"
 other = "Copy failed. Please copy manually."
 
 [category_empty]
-other = "No posts in this category yet"
-
-[category_empty_short]
-other = "No posts yet"
+other = "No posts use this category yet"
 
 [post_label]
 other = "Article"
-
-[content_pending]
-other = "This article is still being written"
-
-[content_pending_short]
-other = "Content coming soon (notes still in progress)"
-
-[content_pending_note]
-other = "This note currently only has a title and category; the body will be added later."
-
-[related_posts]
-other = "Related articles"
-
-[all_categories_link]
-other = "All {{ .Count }} categories →"
-
-[all_tags_link]
-other = "All {{ .Count }} tags →"
-
-[about_me_link]
-other = "About me →"
-
-[breadcrumb]
-other = "Breadcrumb"
-
-[breadcrumb_home]
-other = "Home"
-
-[uncategorized]
-other = "Uncategorized"
-
-[index_bar]
-other = "Category index"
-
-[index_item_label]
-other = "{{ .Name }}, {{ .Count }} posts"
-
-[all_posts_link]
-other = "All articles →"
-
-[opens_new_window]
-other = "opens in a new window"

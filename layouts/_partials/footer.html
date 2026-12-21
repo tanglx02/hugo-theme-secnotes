@@ -3,18 +3,11 @@
   <div class="wrap row">
     <div class="left">
       <span class="brand-mark" aria-hidden="true">{{ $cfg.brandMark }}</span>
-      <span class="fname">{{ site.Title }}</span>
-      <span class="copy">© {{ now.Year }} · BUILT WITH HUGO</span>
+      <span>© {{ now.Year }} {{ site.Title }}</span>
     </div>
     <nav class="links" aria-label="{{ i18n "footer_nav" }}">
       {{- range site.Menus.footer }}
-      {{- $entry := . }}
-      {{- with $entry.URL }}
-      {{- $ext := or (hasPrefix . "http://") (hasPrefix . "https://") }}
-      {{- $label := $entry.Name }}
-      {{- if $ext }}{{ $label = printf "%s（%s）" $entry.Name (i18n "opens_new_window") }}{{ end }}
-      <a href="{{ . }}"{{ if $ext }} target="_blank" rel="noopener noreferrer" aria-label="{{ $label }}"{{ end }}>{{ $entry.Name }}</a>
-      {{- end }}
+      <a href="{{ .URL }}">{{ .Name }}</a>
       {{- else }}
       {{- with site.Home.OutputFormats.Get "rss" }}
       <a href="{{ .RelPermalink }}">RSS</a>

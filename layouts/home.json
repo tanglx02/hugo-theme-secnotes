@@ -1,19 +1,14 @@
 {{- $cfg := partial "config.html" . -}}
-{{- $pages := (where site.RegularPages "Section" "in" $cfg.sections).ByDate.Reverse -}}
+{{- $pages := where site.RegularPages "Section" "in" $cfg.sections -}}
 {{- $index := slice -}}
 {{- range $pages -}}
-  {{- $summary := partial "plain-excerpt.html" (dict "page" . "max" 180) -}}
-  {{- if and (eq .WordCount 0) (not $summary) -}}{{- $summary = i18n "content_pending_short" -}}{{- end -}}
-  {{- $tags := slice -}}
-  {{- range .GetTerms "tags" -}}{{- $tags = $tags | append .LinkTitle -}}{{- end -}}
-  {{- $cats := slice -}}
-  {{- range .GetTerms "categories" -}}{{- $cats = $cats | append .LinkTitle -}}{{- end -}}
+  {{- $summary := .Description | default (.Summary | plainify | truncate 180) -}}
   {{- $index = $index | append (dict
     "title" .LinkTitle
     "permalink" .RelPermalink
     "summary" $summary
-    "tags" $tags
-    "categories" $cats
+    "tags" (.Params.tags | default slice)
+    "categories" (.Params.categories | default slice)
     "date" (.Date.Format "2006-01-02")
   ) -}}
 {{- end -}}

@@ -1,6 +1,0 @@
-{{- /* 标题锚点（D11）：只给 h2/h3 加 <a class="h-anchor">；.Text 内已有 <a> 时不输出（避免嵌套 a） */ -}}
-{{- $lv := .Level -}}
-{{- $id := .Anchor -}}
-{{- $text := .Text -}}
-{{- $hasLink := or (in $text "<a ") (in $text "<a>") -}}
-<h{{ $lv }} id="{{ $id }}">{{ $text }}{{- if and (in (slice 2 3) $lv) (not $hasLink) -}}<a class="h-anchor" href="#{{ $id }}" aria-label="{{ i18n "copy_section_link" }}" data-anchor="{{ $id }}"><span aria-hidden="true">#</span></a>{{- end -}}</h{{ $lv }}>

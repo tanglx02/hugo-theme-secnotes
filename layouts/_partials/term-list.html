@@ -1,10 +1,6 @@
-{{- /* 从页面集合汇总某个 taxonomy 的 term 及文章数
-     返回：[{ title, href, count, key, no, code }]
-     · categories：按 01→06 映射序号排，未映射排末尾（按名称）
-     · tags：按文章数 desc → 名称 asc（sortkey 预计算） */ -}}
+{{- /* 从页面集合汇总某个 taxonomy 的 term 及文章数，返回 [{title, href, count}] */ -}}
 {{- $pages := .pages -}}
 {{- $tax := .taxonomy -}}
-{{- $isCats := eq $tax "categories" -}}
 {{- $counts := dict -}}
 {{- range $pages -}}
   {{- range .GetTerms $tax -}}
@@ -16,16 +12,5 @@
   {{- end -}}
 {{- end -}}
 {{- $list := slice -}}
-{{- range $k, $v := $counts -}}
-  {{- $item := $v -}}
-  {{- if $isCats -}}
-    {{- $m := partial "cat-meta.html" $v.title -}}
-    {{- $sn := $m.no -}}
-    {{- if not $sn -}}{{- $sn = "99" -}}{{- end -}}
-    {{- $item = merge $v (dict "key" $m.key "no" $m.no "code" $m.code "sortkey" (printf "%s|%s" $sn $v.title)) -}}
-  {{- else -}}
-    {{- $item = merge $v (dict "sortkey" (printf "%09d|%s" (sub 100000000 $v.count) $v.title)) -}}
-  {{- end -}}
-  {{- $list = $list | append $item -}}
-{{- end -}}
-{{- return (sort $list "sortkey") -}}
+{{- range $k, $v := $counts -}}{{- $list = $list | append $v -}}{{- end -}}
+{{- return $list -}}

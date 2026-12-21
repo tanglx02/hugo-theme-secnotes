@@ -12,7 +12,6 @@ comment_count: 0
 cover_text: "HI"
 cover_style: "c1"
 toc: false
-featured: true
 ---
 
 建站本身没什么好写的，但总得有一篇打头的文章。

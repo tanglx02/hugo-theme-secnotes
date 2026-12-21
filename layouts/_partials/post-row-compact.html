@@ -1,8 +1,0 @@
-{{- /* term 页紧凑行：序号 + 标题 + 日期（无封面） */ -}}
-{{- $p := .page -}}
-{{- $i := .index | default 0 -}}
-<article class="post-compact">
-  <span class="pc-no" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
-  <h2><a href="{{ $p.RelPermalink }}">{{ $p.LinkTitle }}</a></h2>
-  <time datetime="{{ $p.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $p.Date.Format "2006-01-02" }}</time>
-</article>
