@@ -63,6 +63,10 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
     tags = true
     tagCount = 8
 
+  # ---------- 列表缩略图 ----------
+  [params.thumbnails]
+    enabled = true                   # false 关闭列表缩略图（首页 / 文章 / 分类 / 标签列表一律不显示）
+
   # ---------- 客户端搜索 ----------
   [params.search]
     enabled = true
@@ -86,6 +90,10 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
     colorScheme = "auto"             # auto | light | dark
 
 [menus]
+  [[menus.main]]
+    name = "首页"
+    pageRef = "/"
+    weight = 5
   [[menus.main]]
     name = "文章"
     pageRef = "/posts"

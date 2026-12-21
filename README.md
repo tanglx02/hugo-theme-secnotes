@@ -228,6 +228,10 @@ locale = "zh-CN"
 # ---------- 顶栏导航 ----------
 [menus]
   [[menus.main]]
+    name = "首页"
+    pageRef = "/"
+    weight = 5
+  [[menus.main]]
     name = "文章"
     pageRef = "/posts"
     weight = 10
@@ -409,6 +413,10 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
     tags = true                      # false 隐藏标签云
     tagCount = 12                    # 标签云最多显示几个，1–30
 
+  # ---------- 列表缩略图（params.thumbnails） ----------
+  [params.thumbnails]
+    enabled = true                   # false 关闭列表缩略图（首页 / 文章 / 分类 / 标签列表一律不显示）
+
   # ---------- 客户端搜索（params.search） ----------
   [params.search]
     enabled = true                   # false 隐藏顶栏搜索按钮与弹层（同时依赖 [outputs] JSON）
@@ -436,6 +444,10 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 # ==========================================================================
 [menus]
   [[menus.main]]                     # 顶栏导航
+    name = "首页"
+    pageRef = "/"
+    weight = 5
+  [[menus.main]]
     name = "文章"
     pageRef = "/posts"               # 指向内容页/分类页；也可以改用 url = "/posts/"
     weight = 10
@@ -481,6 +493,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.sidebar.categories` | bool | `true` | `false` 时首页侧栏不显示「分类目录」卡片 |
 | `params.sidebar.hotCount` | int | `5` | 小于 1 取 1，大于 12 取 12（非法字符串会导致构建报错，请填数字） |
 | `params.sidebar.tagCount` | int | `12` | 小于 1 取 1，大于 30 取 30 |
+| `params.thumbnails.enabled` | bool | `true` | 列表缩略图总开关（首页 / 文章 / 分类 / 标签列表共用）；`false` 时完全不渲染缩略图，文章行占满整行；也兼容直接写 `params.thumbnails = false` |
 | `params.search.enabled` | bool | `true` | 缺 `[outputs] home JSON` 时搜索弹层提示索引不可用 |
 | `params.toc.enabled` | bool | `true` | 单篇 `toc: false` 优先生效 |
 | `params.toc.position` | string | `right` | 可选 `left`（左侧）/ `right`（右侧）/ `none`（关闭）；也兼容中文 `左侧` / `右侧` / `关闭` 与 `off` / `false`，非法值回退 `right`；≤1023 宽度下目录仍按原样隐藏 |
@@ -784,6 +797,10 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 **Q：首页横幅怎么换成自己的图 / 怎么多图轮播？**
 
 在 `[params.home]` 里写 `bannerImages`（图片直链数组，或带 `title` / `subtitle` / `eyebrow` / `alt` 的表），再用 `bannerInterval = "day" | "week" | "month"` 指定切换周期（默认 `week`）。切换在**访问者本地时间**的每天 0 点 / 每周一 / 每月 1 号发生，由页面内联脚本按日期取模完成，不需要重建站点；留空 `bannerImages` 时仍显示内置 SVG 插画。图片加载失败会自动隐藏该图（保留渐变底与文字）。
+
+**Q：怎么关闭列表缩略图？**
+
+在 `hugo.toml` 的 `[params.thumbnails]` 下设 `enabled = false`（也兼容 `params.thumbnails = false`），首页 / 文章列表 / 分类 / 标签列表都不再显示缩略图，文章行直接占满整行；改回 `true` 即恢复。
 
 **Q：列表缩略图 / 图片封面怎么来的？**
 

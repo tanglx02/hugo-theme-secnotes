@@ -8,6 +8,7 @@
 {{- $search := $params.search | default dict -}}
 {{- $comments := $params.comments | default dict -}}
 {{- $toc := $params.toc | default dict -}}
+{{- $thumbRaw := index $params "thumbnails" -}}
 
 {{- /* 布尔：缺省为 true；显式 false 才关闭 */ -}}
 {{- $searchEnabled := true -}}
@@ -84,6 +85,16 @@
 {{- end -}}
 {{- $commentsEnabled := false -}}
 {{- if isset $comments "enabled" -}}{{- $commentsEnabled = index $comments "enabled" -}}{{- end -}}
+
+{{- /* 列表缩略图开关：params.thumbnails.enabled（也兼容 params.thumbnails 直接写布尔）；缺省 true */ -}}
+{{- $thumbsEnabled := true -}}
+{{- if isset $params "thumbnails" -}}
+  {{- if reflect.IsMap $thumbRaw -}}
+    {{- if isset $thumbRaw "enabled" -}}{{- $thumbsEnabled = index $thumbRaw "enabled" -}}{{- end -}}
+  {{- else -}}
+    {{- $thumbsEnabled = $thumbRaw -}}
+  {{- end -}}
+{{- end -}}
 
 {{- $hotCount := 5 -}}
 {{- with index $sidebar "hotcount" -}}{{- $hotCount = int . -}}{{- end -}}
@@ -164,6 +175,7 @@
   "defaultCategories" $defaultCategories
   "tocEnabled" $tocEnabled
   "tocPosition" $tocPosition
+  "thumbsEnabled" $thumbsEnabled
   "commentsEnabled" $commentsEnabled
   "commentsNote" (index $comments "note" | default (i18n "comments_placeholder"))
   "sections" $sections

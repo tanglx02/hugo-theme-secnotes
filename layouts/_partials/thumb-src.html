@@ -1,0 +1,21 @@
+{{- /* 列表缩略图地址解析（全站统一入口：首页 / 文章列表 / 分类 / 标签页共用）
+      规则：Front Matter cover → 正文第一张有效图片（跳过 # / javascript: / data: 占位）→ 空串（不渲染缩略图）
+      注意：Hugo 会把 [params] 下 key 转小写，调用方从 config.html 的 thumbsEnabled 判断开关。 */ -}}
+{{- $p := . -}}
+{{- $src := $p.Params.cover | default "" -}}
+{{- if not $src -}}
+  {{- $matches := findRESubmatch `<img[^>]+src=["']([^"'>]+)["']` $p.Content 1 -}}
+  {{- range $matches -}}
+    {{- $candidate := index . 1 | strings.TrimSpace -}}
+    {{- if and $candidate (ne $candidate "#") (not (hasPrefix (lower $candidate) "javascript:")) (not (hasPrefix (lower $candidate) "data:")) -}}
+      {{- $src = $candidate -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $src -}}
+  {{- if not (or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "//") (hasPrefix $src "/")) -}}
+    {{- $src = $src | relURL -}}
+  {{- end -}}
+{{- end -}}
+{{- return $src -}}

@@ -3,22 +3,10 @@
 {{- $cfg := partial "config.html" $p -}}
 {{- $rt := partial "reading-time.html" $p -}}
 {{- $author := $p.Params.author | default $cfg.profile.name -}}
-{{- /* 缩略图：优先 cover；否则取正文第一张有效图片；都没有则整个不渲染（无图就不画） */ -}}
-{{- $cover := $p.Params.cover | default "" -}}
-{{- if not $cover -}}
-  {{- $matches := findRESubmatch `<img[^>]+src=["']([^"'>]+)["']` $p.Content 1 -}}
-  {{- range $matches -}}
-    {{- $src := index . 1 | strings.TrimSpace -}}
-    {{- if and $src (ne $src "#") (not (hasPrefix (lower $src) "javascript:")) (not (hasPrefix (lower $src) "data:")) -}}
-      {{- $cover = $src -}}
-      {{- break -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- if $cover -}}
-  {{- if not (or (hasPrefix $cover "http://") (hasPrefix $cover "https://") (hasPrefix $cover "//") (hasPrefix $cover "/")) -}}
-    {{- $cover = $cover | relURL -}}
-  {{- end -}}
+{{- /* 缩略图：由 params.thumbnails.enabled 开关控制；开启时 cover → 正文第一张有效图片 → 不渲染 */ -}}
+{{- $cover := "" -}}
+{{- if $cfg.thumbsEnabled -}}
+  {{- $cover = partial "thumb-src.html" $p -}}
 {{- end -}}
 <article class="post">
   {{- with $cover }}
