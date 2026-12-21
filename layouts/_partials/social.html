@@ -1,0 +1,9 @@
+{{- $cfg := . -}}
+{{- with $cfg.social -}}
+{{- $items := . -}}
+<div class="socials">
+  {{- range $items }}
+  <a href="{{ .url }}" aria-label="{{ .name }}" title="{{ .name }}"{{ if .external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ partial "social-icon.html" .icon }}</a>
+  {{- end }}
+</div>
+{{- end -}}

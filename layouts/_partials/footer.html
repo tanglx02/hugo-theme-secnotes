@@ -5,6 +5,7 @@
       <span class="brand-mark" aria-hidden="true">{{ $cfg.brandMark }}</span>
       <span>© {{ now.Year }} {{ site.Title }}</span>
     </div>
+    {{- if $cfg.footerLinks }}
     <nav class="links" aria-label="{{ i18n "footer_nav" }}">
       {{- range site.Menus.footer }}
       <a href="{{ .URL }}">{{ .Name }}</a>
@@ -14,6 +15,7 @@
       {{- end }}
       {{- end }}
     </nav>
+    {{- end }}
     {{- with $cfg.icp }}
     <div class="footer-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ . }}</a></div>
     {{- end }}

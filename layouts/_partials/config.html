@@ -125,6 +125,10 @@
   {{- $avatarImageStr = $avatarStr -}}
 {{- end -}}
 
+{{- /* 页脚链接开关：params.footer.links（缺省 true）；false 时不输出 RSS/GitHub/关于 等页脚导航 */ -}}
+{{- $footerLinks := true -}}
+{{- if isset $footerRaw "links" -}}{{- $footerLinks = index $footerRaw "links" -}}{{- end -}}
+
 {{- /* 页脚备案号：params.footer.icp（兼容 params.icp）；留空不显示 */ -}}
 {{- $icp := "" -}}
 {{- with index $footerRaw "icp" -}}{{- $icp = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
@@ -168,6 +172,56 @@
   "github" (index $profileRaw "github")
   "email" (index $profileRaw "email")
 -}}
+
+{{- /* 侧栏社交链接：params.social
+      未配置时沿用旧逻辑：profile.github + RSS + profile.email
+      配置为数组 [[params.social]]，或表 { enabled = true, items = [...] }
+      每项：name / icon / url / enabled（缺省 true）；配成 [] 即全部隐藏 */ -}}
+{{- $social := slice -}}
+{{- if not (isset $params "social") -}}
+  {{- with index $profileRaw "github" -}}
+    {{- $u := strings.TrimSpace (printf "%v" .) -}}
+    {{- if $u -}}{{- $social = $social | append (dict "name" "GitHub" "icon" "github" "url" $u "external" true) -}}{{- end -}}
+  {{- end -}}
+  {{- with site.Home.OutputFormats.Get "rss" -}}
+    {{- $social = $social | append (dict "name" "RSS" "icon" "rss" "url" .RelPermalink "external" false) -}}
+  {{- end -}}
+  {{- with index $profileRaw "email" -}}
+    {{- $e := strings.TrimSpace (printf "%v" .) -}}
+    {{- if $e -}}{{- $social = $social | append (dict "name" (i18n "email") "icon" "email" "url" (printf "mailto:%s" $e) "external" false) -}}{{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $socialRaw := index $params "social" -}}
+  {{- $socialOn := true -}}
+  {{- $socialItems := slice -}}
+  {{- if reflect.IsMap $socialRaw -}}
+    {{- if isset $socialRaw "enabled" -}}{{- $socialOn = index $socialRaw "enabled" -}}{{- end -}}
+    {{- with index $socialRaw "items" -}}{{- $socialItems = . -}}{{- end -}}
+  {{- else if reflect.IsSlice $socialRaw -}}
+    {{- $socialItems = $socialRaw -}}
+  {{- end -}}
+  {{- if $socialOn -}}
+    {{- range $socialItems -}}
+      {{- if reflect.IsMap . -}}
+        {{- $en := true -}}
+        {{- if isset . "enabled" -}}{{- $en = index . "enabled" -}}{{- end -}}
+        {{- $u := "" -}}
+        {{- with index . "url" -}}{{- $u = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+        {{- if not $u -}}{{- with index . "href" -}}{{- $u = strings.TrimSpace (printf "%v" .) -}}{{- end -}}{{- end -}}
+        {{- $ic := "link" -}}
+        {{- with index . "icon" -}}{{- $ic = lower (strings.TrimSpace (printf "%v" .)) -}}{{- end -}}
+        {{- $nm := "" -}}
+        {{- with index . "name" -}}{{- $nm = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+        {{- if and $en $u -}}
+          {{- if not $nm -}}{{- $nm = $ic -}}{{- end -}}
+          {{- $ul := lower $u -}}
+          {{- $ext := or (hasPrefix $ul "http://") (hasPrefix $ul "https://") -}}
+          {{- $social = $social | append (dict "name" $nm "icon" $ic "url" $u "external" $ext) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 
 {{- /* 分类页默认分类：params.categories.defaults（也兼容 params.categories 直接写数组 / params.defaultCategories） */ -}}
 {{- $rawDefaults := index $params "defaultcategories" -}}
@@ -218,6 +272,8 @@
   "sections" $sections
   "colorScheme" $colorScheme
   "icp" $icp
+  "footerLinks" $footerLinks
+  "social" $social
   "favicon" $favicon
   "faviconType" $faviconType
   "appleIcon" $appleIcon

@@ -95,9 +95,34 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
     # type = "image/svg+xml"         # 可选；留空按扩展名自动判断
     # apple = "/apple-touch-icon.png" # 可选：iOS 主屏图标
 
-  # ---------- 页脚备案号（可选，留空不显示） ----------
+  # ---------- 页脚（params.footer） ----------
   [params.footer]
+    links = true                     # false 隐藏页脚导航（RSS / GitHub / 关于），只保留版权
     icp = ""                         # 例如 "滇ICP备xxxxxxxx号-1"；显示在页脚最下方并链接到 beian.miit.gov.cn
+
+  # ---------- 侧栏社交链接（params.social：可自由增删、开关、排序） ----------
+  # icon 可选：github / telegram / email / rss / x(twitter) / bilibili / zhihu / weibo
+  #           / youtube / discord / facebook / instagram / mastodon / link（未知值默认地球图标）
+  [[params.social]]
+    name = "GitHub"
+    icon = "github"
+    url = "https://github.com/tanglx02"
+    enabled = true
+  [[params.social]]
+    name = "RSS"
+    icon = "rss"
+    url = "/index.xml"
+    enabled = true
+  [[params.social]]
+    name = "邮箱"
+    icon = "email"
+    url = "mailto:tanglx@aliyun.com"
+    enabled = true
+  [[params.social]]
+    name = "Telegram"
+    icon = "telegram"
+    url = "https://t.me/yourname"
+    enabled = false
 
 [menus]
   [[menus.main]]

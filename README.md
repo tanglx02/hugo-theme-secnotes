@@ -89,6 +89,7 @@
 9. **无障碍与偏好**：跳转正文链接、语义地标、`aria-current`、可见 `:focus-visible`、`prefers-reduced-motion`、`prefers-contrast: more`、`forced-colors`、`prefers-reduced-transparency` 均有对应规则。
 10. **零前端依赖**：没有 jQuery、没有 Google Fonts、没有外部图片；样式与脚本由 Hugo Pipes 合并、压缩并带内容指纹 + SRI。
 11. **站点标识**：Favicon 可在 `params.favicon` 自由替换（路径或直链，按扩展名自动识别 `svg / ico / png / webp / gif`，可另配 iOS 主屏图标）；页脚最下方可按配置显示 ICP 备案号（`params.footer.icp`，留空不显示）。
+12. **社交图标与页脚开关**：侧栏作者卡的社交按钮由 `[[params.social]]` 配置（`name` / `icon` / `url` / `enabled`），内置 `github`、`telegram`、`email`、`rss`、`x`、`bilibili`、`zhihu`、`weibo`、`youtube`、`discord`、`facebook`、`instagram`、`mastodon` 等图标，可自由增删、排序、逐项开关（`enabled = false`）；未配置时沿用旧版 `profile.github` + RSS + `profile.email`。页脚导航（RSS / GitHub / 关于）可用 `params.footer.links = false` 整体关闭，只保留版权。
 
 ## 环境要求
 
@@ -446,9 +447,35 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
     # type = "image/svg+xml"         # 可选；留空按扩展名自动判断
     # apple = "/apple-touch-icon.png" # 可选：iOS 添加到主屏的图标
 
-  # ---------- 页脚备案号（可选，留空不显示） ----------
+  # ---------- 页脚（params.footer） ----------
   [params.footer]
+    links = true                     # false 隐藏页脚导航（RSS / GitHub / 关于），只保留版权
     icp = ""                         # 例如 "滇ICP备xxxxxxxx号-1"；显示在页脚最下方并链接到 beian.miit.gov.cn
+
+  # ---------- 侧栏社交链接（params.social：可自由增删、开关、排序） ----------
+  # icon 可选：github / telegram / email / rss / x(twitter) / bilibili / zhihu / weibo
+  #           / youtube / discord / facebook / instagram / mastodon / link（未知值默认地球图标）
+  [[params.social]]
+    name = "GitHub"
+    icon = "github"
+    url = "https://github.com/tanglx02"
+    enabled = true
+  [[params.social]]
+    name = "RSS"
+    icon = "rss"
+    url = "/index.xml"
+    enabled = true
+  [[params.social]]
+    name = "邮箱"
+    icon = "email"
+    url = "mailto:tanglx@aliyun.com"
+    enabled = true
+  # 示例：填上自己的 Telegram 后把 enabled 改为 true 即可显示
+  [[params.social]]
+    name = "Telegram"
+    icon = "telegram"
+    url = "https://t.me/yourname"
+    enabled = false
 
 # ==========================================================================
 # 菜单
@@ -515,6 +542,9 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.favicon.type` | string | 按扩展名推断 | 可选，手动指定 `<link rel="icon" type>` |
 | `params.favicon.apple` | string | 空 | 可选，iOS 主屏图标（`apple-touch-icon`） |
 | `params.footer.icp` | string | 空 | ICP 备案号（也兼容 `params.icp`）；非空时显示在页脚最下方并链接到 `https://beian.miit.gov.cn/`，留空整行不渲染 |
+| `params.footer.links` | bool | `true` | `false` 时不输出页脚导航（RSS / GitHub / 关于 等 `menus.footer` 项），只保留品牌与版权 |
+| `params.social` | table[] | 未配置时回落 | 侧栏社交按钮列表：每项 `{ name, icon, url, enabled }`；`enabled` 缺省 `true`；设为 `[]` 可全部关闭；也支持表形式 `{ enabled = true, items = [...] }`（全局 `enabled = false` 可一键关闭） |
+| `params.social[].icon` | string | `link` | 可选 `github / telegram / email(mail) / rss / x(twitter) / bilibili / zhihu / weibo / youtube / discord / facebook / instagram / mastodon / link`，未知值回退地球图标 |
 
 **最常用的三行改写**
 
@@ -826,6 +856,20 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`），在 `hugo.toml` 设 `[params.favicon] path = "/images/favicon.png"`；也可以直接填 `https://` 直链，或简写成 `params.favicon = "/favicon.ico"`。类型按扩展名自动识别，需要时用 `type` 覆盖；`apple` 可另配 iOS 主屏图标。
 备案号：`[params.footer] icp = "滇ICP备xxxxxxxx号-1"`，留空则不显示；填写后显示在页脚最下方，自动链接到工信部备案系统。
 
+**Q：怎么改侧栏的 GitHub / 邮箱 / RSS 图标，或加一个 Telegram？**
+
+在 `hugo.toml` 里用 `[[params.social]]` 增删条目，顺序即显示顺序：`name` 是悬停提示与读屏文字，`icon` 选内置图标名（`github` / `telegram` / `email` / `rss` / `x` / `bilibili` / `zhihu` / `weibo` / `youtube` / `discord` / `facebook` / `instagram` / `mastodon` / `link`），`url` 填链接或 `mailto:`，`enabled = false` 可临时关闭某一条。想全部藏起来就设 `params.social = []`，或写成 `[params.social] enabled = false` + `items = [...]` 统一关闭。示例：
+
+```toml
+[[params.social]]
+  name = "Telegram"
+  icon = "telegram"
+  url = "https://t.me/yourname"
+  enabled = true
+```
+
+不想显示页脚的 RSS / GitHub / 关于：设 `[params.footer] links = false`。
+
 **Q：`views`、`likes`、`comment_count` 会自动统计吗？**
 
 不会。这是纯静态主题，没有后端；这三个数字来自你文章 Front Matter 的手写值，用于展示或「热门文章」排序（按 `views` 从高到低）。不填就整项省略，不会显示 0。
@@ -854,6 +898,12 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.6.0（2026-12-21）
+
+- 侧栏社交图标改为配置驱动：`[[params.social]]` 列表（`name` / `icon` / `url` / `enabled`），首页与文章/关于侧栏共用 `social.html` + `social-icon.html`；内置 github / telegram / email / rss / x(twitter) / bilibili / zhihu / weibo / youtube / discord / facebook / instagram / mastodon / link（缺省地球图标），未知图标名回退；每项可单独开关、增删与排序，整表设为空即隐藏；未配置时仍按旧逻辑 `profile.github` + RSS + `profile.email` 渲染。
+- 页脚新增 `params.footer.links` 开关（默认 `true`）；设为 `false` 时不输出 RSS / GitHub / 关于 等页脚导航，仅保留品牌与版权（备案号仍单独显示）。
+- 配置解析统一收口到 `config.html`；`.socials` 支持自动换行并居中。
 
 ### v1.5.0（2026-12-21）
 
