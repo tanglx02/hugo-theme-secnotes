@@ -4,6 +4,7 @@
     <button type="button" class="close" id="searchClose" aria-label="{{ i18n "close" }}">{{ i18n "esc" }}</button>
   </form>
   <p class="search-hint" id="searchHint">{{ i18n "search_hint" }}</p>
-  <ul class="search-results" id="searchResults" aria-live="polite" hidden></ul>
+  <p class="sr-only" id="searchCount" role="status" aria-live="polite"></p>
+  <ul class="search-results" id="searchResults" hidden></ul>
   <p class="search-empty" id="searchEmpty" hidden></p>
 </dialog>

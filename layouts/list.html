@@ -1,52 +1,80 @@
 {{ define "main" }}
   {{- $cfg := partial "config.html" . -}}
   {{- if eq .Kind "taxonomy" }}
-  {{- $isCats := eq .Data.Plural "categories" -}}
-  {{- $items := slice -}}
-  {{- range .Pages.ByTitle -}}
-    {{- $items = $items | append (dict "title" .LinkTitle "href" .RelPermalink "count" (len .Pages) "link" true) -}}
-  {{- end -}}
-  {{- /* 分类页：把 params.categories.defaults 里还没有文章的分类也展示出来（不可点击的占位 chip） */ -}}
-  {{- if $isCats -}}
-    {{- range $cfg.defaultCategories -}}
-      {{- $name := . -}}
-      {{- $exists := false -}}
-      {{- range $.Pages -}}{{- if eq .LinkTitle $name -}}{{- $exists = true -}}{{- end -}}{{- end -}}
-      {{- if not $exists -}}
-        {{- $items = $items | append (dict "title" $name "href" "" "count" 0 "link" false) -}}
+    {{- $isCats := eq .Data.Plural "categories" -}}
+    {{- $allPosts := where site.RegularPages "Section" "in" $cfg.sections -}}
+    {{- $items := partial "term-list.html" (dict "pages" $allPosts "taxonomy" .Data.Plural) -}}
+    {{- if $isCats -}}
+      {{- range $cfg.defaultCategories -}}
+        {{- $name := . -}}
+        {{- $exists := false -}}
+        {{- range $items -}}{{- if eq .title $name -}}{{- $exists = true -}}{{- end -}}{{- end -}}
+        {{- if not $exists -}}
+          {{- $m := partial "cat-meta.html" $name -}}
+          {{- $items = $items | append (dict "title" $name "href" "" "count" 0 "no" $m.no "code" $m.code) -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
-  {{- end -}}
-  <div class="wrap">
-    <div class="page-head">
-      <h1>{{ .Title }}</h1>
-      <p>{{ i18n "terms_count" (dict "Count" (len $items)) }}</p>
-    </div>
-    <div class="list-main">
-      <div class="chips term-cloud">
-        {{- range $items }}
-        {{- if .link }}
-        <a class="chip" href="{{ .href }}">{{ if not $isCats }}#{{ end }}{{ .title }} <sup>{{ .count }}</sup></a>
-        {{- else }}
-        <span class="chip chip--muted" title="{{ i18n "category_empty" }}">{{ .title }} <sup>0</sup></span>
-        {{- end }}
-        {{- end }}
+    <div class="wrap">
+      <div class="page-head">
+        <p class="hero-eyebrow">INDEX / {{ if $isCats }}CATEGORIES{{ else }}TAGS{{ end }}</p>
+        <h1>{{ .Title }}</h1>
+        <p>{{ if $isCats }}{{ i18n "categories_summary" (dict "Terms" (len $items) "Posts" (len $allPosts)) }}{{ else }}{{ i18n "tags_summary" (dict "Terms" (len $items) "Posts" (len $allPosts)) }}{{ end }}</p>
+      </div>
+      <div class="list-main list-main--wide">
+        <ul class="term-index {{ if $isCats }}term-index--cats{{ else }}term-index--tags{{ end }}">
+          {{- range $i, $it := $items }}
+          {{- if and $it.href (gt $it.count 0) }}
+          <li>
+            <a href="{{ $it.href }}">
+              <span class="term-no" aria-hidden="true">{{ if $isCats }}{{ $it.no | default "—" }}{{ else }}#{{ end }}</span>
+              <span class="term-name">{{ $it.title }}</span>
+              <span class="term-count">{{ $it.count }}</span>
+            </a>
+          </li>
+          {{- else }}
+          <li class="is-empty">
+            <span class="term-no" aria-hidden="true">{{ $it.no | default "—" }}</span>
+            <span class="term-name">{{ $it.title }}<span class="sr-only">（{{ i18n "category_empty_short" }}）</span></span>
+            <span class="term-count">—</span>
+          </li>
+          {{- end }}
+          {{- end }}
+        </ul>
       </div>
     </div>
-  </div>
+  {{- else if eq .Kind "term" }}
+    {{- $pages := .Pages.ByDate.Reverse -}}
+    {{- $paginator := .Paginate $pages -}}
+    {{- $isCats := eq .Data.Plural "categories" -}}
+    {{- $m := partial "cat-meta.html" .LinkTitle -}}
+    <div class="wrap">
+      <div class="page-head">
+        <p class="hero-eyebrow">{{ if $isCats }}CATEGORY{{ if $m.no }} / {{ $m.no }}{{ end }}{{ else }}TAG{{ end }}</p>
+        <h1>{{ .LinkTitle }}</h1>
+        <p>{{ i18n "terms_sorted_by_date" (dict "Count" (len $pages)) }}</p>
+      </div>
+      <div class="list-main">
+        {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h2" "compact" true) }}
+        {{ partial "pagination.html" (dict "pager" $paginator) }}
+      </div>
+    </div>
   {{- else }}
-  {{- $pages := .Pages.ByDate.Reverse -}}
-  {{- $paginator := .Paginate $pages -}}
-  <div class="wrap">
-    <div class="page-head">
-      <h1>{{ .Title }}</h1>
-      <p>{{ i18n "posts_count" (dict "Count" (len $pages)) }} · {{ i18n "sorted_by_date" }}</p>
+    {{- $pages := .Pages.ByDate.Reverse -}}
+    {{- $paginator := .Paginate $pages -}}
+    <div class="wrap">
+      <div class="page-head">
+        <p class="hero-eyebrow">INDEX / POSTS</p>
+        <h1>{{ .Title }}</h1>
+        <p>{{ i18n "posts_count" (dict "Count" (len $pages)) }} · {{ i18n "sorted_by_date" }}</p>
+      </div>
+      <div class="list-main">
+        {{- if eq .Kind "section" }}
+        {{ partial "category-filters.html" (dict "page" . "cfg" $cfg) }}
+        {{- end }}
+        {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h2") }}
+        {{ partial "pagination.html" (dict "pager" $paginator) }}
+      </div>
     </div>
-    <div class="list-main">
-      {{ partial "category-filters.html" (dict "page" . "cfg" $cfg) }}
-      {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h2") }}
-      {{ partial "pagination.html" (dict "pager" $paginator) }}
-    </div>
-  </div>
   {{- end }}
 {{ end }}

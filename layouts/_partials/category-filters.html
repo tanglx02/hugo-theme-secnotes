@@ -5,11 +5,12 @@
 {{- $allURL := site.Home.RelPermalink -}}
 {{- with $allPage -}}{{- $allURL = .RelPermalink -}}{{- end -}}
 {{- $cats := partial "term-list.html" (dict "pages" (where site.RegularPages "Section" "in" $cfg.sections) "taxonomy" "categories") -}}
+{{- if $cats -}}
 <nav class="filters" aria-label="{{ i18n "category_filters" }}">
-  {{- $onHome := $page.IsHome -}}
   {{- $onAll := and (eq $page.Kind "section") (eq $page.Section $first) -}}
-  <a href="{{ if $onHome }}{{ $page.RelPermalink }}{{ else }}{{ $allURL }}{{ end }}"{{ if or $onHome $onAll }} aria-current="true"{{ end }}>{{ i18n "all" }}</a>
-  {{- range sort $cats "title" }}
-  <a href="{{ .href }}"{{ if eq .href $page.RelPermalink }} aria-current="true"{{ end }}>{{ .title }}</a>
+  <a href="{{ $allURL }}"{{ if $onAll }} aria-current="page"{{ end }}>{{ i18n "all" }}</a>
+  {{- range $cats }}
+  <a href="{{ .href }}"{{ if eq .href $page.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
   {{- end }}
 </nav>
+{{- end -}}

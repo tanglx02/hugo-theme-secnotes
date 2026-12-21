@@ -1,0 +1,20 @@
+{{- /* 首页精选文章（featured: true，最多 3 篇；0 篇时调用方不渲染整块）
+     入参：pages（1–3 篇）、no（区块序号） */ -}}
+{{- $pages := .pages -}}
+{{- $no := .no | default 1 -}}
+{{- $n := len $pages -}}
+<section class="featured{{ if eq $n 1 }} featured--single{{ else if eq $n 2 }} featured--two{{ end }}" aria-labelledby="feat-title">
+  <h2 id="feat-title"><span class="sec-no" aria-hidden="true">{{ printf "%02d" $no }}</span>{{ i18n "featured" }}</h2>
+  {{- range $pages }}
+  {{- $rt := partial "reading-time.html" . -}}
+  {{- $cat := "" -}}
+  {{- range first 1 (.GetTerms "categories") -}}{{- $cat = .LinkTitle -}}{{- end -}}
+  {{- $excerpt := partial "plain-excerpt.html" (dict "page" . "max" 120) -}}
+  <article class="featured-col">
+    <p class="hero-eyebrow">— {{ $cat | default (i18n "post_label") }}</p>
+    <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+    <p class="pmeta">{{ .Date.Format "2006-01-02" }}{{- if gt .WordCount 0 }} · {{ i18n "min_read" (dict "Count" $rt) }}{{ end }}</p>
+    {{- with $excerpt }}<p class="excerpt">{{ . }}</p>{{ end }}
+  </article>
+  {{- end }}
+</section>

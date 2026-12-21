@@ -2,11 +2,11 @@
 name = "SecNotes"
 license = "MIT"
 licenselink = "https://github.com/tanglx02/hugo-theme-secnotes/blob/main/LICENSE"
-description = "SecNotes —— 一款清爽的 Halo 风格 Hugo 博客主题：横幅大图（支持多图轮播）、左图右文文章列表、侧栏个人卡 / 热门文章 / 标签云、明暗双主题与客户端搜索。"
+description = "SUMI.LOG / 墨线手帖 —— 一款日系黑白极简的 Hugo 博客主题：暖纸墨线、等宽编号与一点朱印；首页单张内联 SVG 横幅 + INDEX 分类索引 + 精选文章 + 最新文章 + 侧栏；黑白技术手册分类封面、折叠/粘性目录、标题锚点复制、相关文章、明暗双主题、客户端搜索、完整 SEO/JSON-LD 与无障碍。零外部依赖。"
 homepage = "https://github.com/tanglx02/hugo-theme-secnotes"
 demosite = ""
-tags = ["blog", "personal", "responsive", "dark-mode", "search", "multilingual", "minimal"]
-features = ["responsive layout", "dark mode", "client-side search", "table of contents", "i18n", "reading time", "code copy button", "reading progress", "category filters", "banner slideshow", "pagination"]
+tags = ["blog", "personal", "responsive", "dark-mode", "search", "multilingual", "minimal", "monochrome"]
+features = ["responsive layout", "dark mode", "client-side search", "table of contents", "mobile toc", "heading anchors", "related posts", "featured posts", "category covers", "reading time", "code copy button", "reading progress", "category filters", "pagination", "json-ld", "open graph", "i18n"]
 min_version = "0.158.0"
 
 [author]

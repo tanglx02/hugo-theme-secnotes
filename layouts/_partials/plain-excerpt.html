@@ -1,0 +1,13 @@
+{{- /* 纯文本摘要：优先 Front Matter description；否则取正文渲染文本截断（避免 .Summary 带 markdown 标记） */ -}}
+{{- $p := .page -}}
+{{- $max := .max | default 110 -}}
+{{- $s := "" -}}
+{{- with $p.Description -}}
+  {{- $s = . | plainify | strings.TrimSpace -}}
+{{- else -}}
+  {{- if gt $p.WordCount 0 -}}
+    {{- $clean := $p.Content | replaceRE `<a class="h-anchor"[^>]*>.*?</a>` "" -}}
+    {{- $s = $clean | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate $max -}}
+  {{- end -}}
+{{- end -}}
+{{- return $s -}}

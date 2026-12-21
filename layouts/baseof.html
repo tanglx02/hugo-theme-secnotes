@@ -28,6 +28,8 @@
     "like" (i18n "like")
     "unlike" (i18n "unlike")
     "copied" (i18n "copied")
+    "copiedShort" (i18n "copied_short")
+    "copyShort" (i18n "copy_short")
     "copyFailed" (i18n "copy_failed")
     "codeCopied" (i18n "code_copied")
     "linkCopied" (i18n "link_copied")
@@ -35,6 +37,11 @@
     "unliked" (i18n "unliked_msg")
     "searchNoResults" (i18n "search_no_results")
     "searchError" (i18n "search_error")
+    "searching" (i18n "searching")
+    "searchUnavailable" (i18n "search_unavailable")
+    "searchCount" (i18n "search_count" (dict "Count" "__N__"))
+    "searchEmptyFor" (i18n "search_empty_for" (dict "Query" "__Q__"))
+    "searchMore" (i18n "search_more" (dict "Count" "__N__"))
   -}}
   <script>window.SECNOTES_I18N = {{ $i18n | jsonify | safeJS }};</script>
   {{- $js := resources.Get "js/main.js" | minify | fingerprint }}

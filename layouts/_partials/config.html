@@ -8,6 +8,7 @@
 {{- $search := $params.search | default dict -}}
 {{- $comments := $params.comments | default dict -}}
 {{- $toc := $params.toc | default dict -}}
+{{- $seo := $params.seo | default dict -}}
 
 {{- /* 布尔：缺省为 true；显式 false 才关闭 */ -}}
 {{- $searchEnabled := true -}}
@@ -20,55 +21,14 @@
 {{- if isset $sidebar "categories" -}}{{- $sidebarCategories = index $sidebar "categories" -}}{{- end -}}
 {{- $sidebarTags := true -}}
 {{- if isset $sidebar "tags" -}}{{- $sidebarTags = index $sidebar "tags" -}}{{- end -}}
-{{- /* 首页横幅：banner 可为布尔开关，也可直接写图片地址数组（等价于 bannerImages） */ -}}
-{{- $bannerRaw := index $homeRaw "banner" -}}
-{{- $bannerIsList := and $bannerRaw (reflect.IsSlice $bannerRaw) -}}
+
+{{- /* 首页横幅：banner 为布尔开关（缺省 true）。文案唯一来源 params.home.eyebrow/title/subtitle */ -}}
 {{- $homeBanner := true -}}
 {{- if isset $homeRaw "banner" -}}
-  {{- if $bannerIsList -}}{{- $homeBanner = true -}}{{- else -}}{{- $homeBanner = $bannerRaw -}}{{- end -}}
+  {{- $bannerRaw := index $homeRaw "banner" -}}
+  {{- if reflect.IsSlice $bannerRaw -}}{{- $homeBanner = true -}}{{- else -}}{{- $homeBanner = $bannerRaw -}}{{- end -}}
 {{- end -}}
 
-{{- /* 横幅轮播图片：支持字符串直链或 { url, title, subtitle, eyebrow, alt } 表；留空则用内置 SVG 插画 */ -}}
-{{- $rawImages := index $homeRaw "bannerimages" -}}
-{{- if not $rawImages -}}{{- $rawImages = index $params "bannerimages" -}}{{- end -}}
-{{- if and (not $rawImages) $bannerIsList -}}{{- $rawImages = $bannerRaw -}}{{- end -}}
-{{- if and $rawImages (not (reflect.IsSlice $rawImages)) -}}{{- $rawImages = slice $rawImages -}}{{- end -}}
-{{- $bannerSlides := slice -}}
-{{- with $rawImages -}}
-  {{- range $item := . -}}
-    {{- $url := "" -}}
-    {{- $sTitle := "" -}}
-    {{- $sSubtitle := "" -}}
-    {{- $sEyebrow := "" -}}
-    {{- $sAlt := "" -}}
-    {{- if reflect.IsMap $item -}}
-      {{- with index $item "url" -}}{{- $url = printf "%v" . -}}{{- end -}}
-      {{- if not $url -}}{{- with index $item "src" -}}{{- $url = printf "%v" . -}}{{- end -}}{{- end -}}
-      {{- if not $url -}}{{- with index $item "image" -}}{{- $url = printf "%v" . -}}{{- end -}}{{- end -}}
-      {{- with index $item "title" -}}{{- $sTitle = printf "%v" . -}}{{- end -}}
-      {{- with index $item "subtitle" -}}{{- $sSubtitle = printf "%v" . -}}{{- end -}}
-      {{- with index $item "eyebrow" -}}{{- $sEyebrow = printf "%v" . -}}{{- end -}}
-      {{- with index $item "alt" -}}{{- $sAlt = printf "%v" . -}}{{- end -}}
-    {{- else -}}
-      {{- $url = printf "%v" $item -}}
-    {{- end -}}
-    {{- $url = strings.TrimSpace $url -}}
-    {{- if $url -}}
-      {{- $bannerSlides = $bannerSlides | append (dict "url" $url "title" $sTitle "subtitle" $sSubtitle "eyebrow" $sEyebrow "alt" $sAlt) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- if gt (len $bannerSlides) 12 -}}{{- $bannerSlides = first 12 $bannerSlides -}}{{- end -}}
-
-{{- /* 横幅切换周期：day | week | month（默认 week；非法值回退 week） */ -}}
-{{- $bannerInterval := "week" -}}
-{{- with index $homeRaw "bannerinterval" -}}
-  {{- $bi := lower (strings.TrimSpace (printf "%v" .)) -}}
-  {{- if in (slice "day" "daily" "1d" "everyday") $bi -}}{{- $bannerInterval = "day" -}}
-  {{- else if in (slice "month" "monthly" "30d") $bi -}}{{- $bannerInterval = "month" -}}
-  {{- else if in (slice "week" "weekly" "7d") $bi -}}{{- $bannerInterval = "week" -}}
-  {{- end -}}
-{{- end -}}
 {{- $tocEnabled := true -}}
 {{- if isset $toc "enabled" -}}{{- $tocEnabled = index $toc "enabled" -}}{{- end -}}
 {{- /* 目录位置：right（默认）| left | none（关闭）；也兼容中文与常见别名 */ -}}
@@ -114,6 +74,7 @@
 
 {{- $profile := dict
   "name" (index $profileRaw "name")
+  "role" (strings.TrimSpace (printf "%v" (index $profileRaw "role" | default "")))
   "bio" (index $profileRaw "bio")
   "avatar" $avatarStr
   "avatarImage" $avatarImageStr
@@ -139,6 +100,7 @@
   {{- end -}}
 {{- end -}}
 {{- if gt (len $defaultCategories) 24 -}}{{- $defaultCategories = first 24 $defaultCategories -}}{{- end -}}
+
 {{- $home := dict
   "eyebrow" (index $homeRaw "eyebrow")
   "title" (index $homeRaw "title")
@@ -146,11 +108,20 @@
 -}}
 {{- $mark := index $params "brandmark" | default (substr site.Title 0 1) -}}
 
+{{- /* 分享图：params.seo.defaultImage（默认站内 /images/og-default.png） */ -}}
+{{- $defaultImage := index $seo "defaultimage" | default "/images/og-default.png" -}}
+{{- $defaultImage = strings.TrimSpace (printf "%v" $defaultImage) -}}
+{{- if and $defaultImage (not (or (hasPrefix $defaultImage "http://") (hasPrefix $defaultImage "https://") (hasPrefix $defaultImage "//") (hasPrefix $defaultImage "/"))) -}}
+  {{- $defaultImage = printf "/%s" $defaultImage -}}
+{{- end -}}
+
 {{- return (dict
   "params" $params
   "profile" $profile
   "home" $home
   "brandMark" $mark
+  "tagline" (index $params "tagline" | default "")
+  "defaultImage" $defaultImage
   "searchEnabled" $searchEnabled
   "sidebarProfile" $sidebarProfile
   "sidebarCategories" $sidebarCategories
@@ -159,8 +130,6 @@
   "hotCount" $hotCount
   "tagCount" $tagCount
   "homeBanner" $homeBanner
-  "bannerSlides" $bannerSlides
-  "bannerInterval" $bannerInterval
   "defaultCategories" $defaultCategories
   "tocEnabled" $tocEnabled
   "tocPosition" $tocPosition

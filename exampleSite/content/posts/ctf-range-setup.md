@@ -11,6 +11,7 @@ likes: 9
 comment_count: 3
 cover_text: "LAB"
 cover_style: "c2"
+featured: true
 ---
 
 练习环境最重要的不是「搭起来」，而是「随时能推倒重来」。这篇记录我用一台闲置小主机搭 CTF 靶场的几个关键决定。

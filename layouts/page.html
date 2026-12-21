@@ -2,40 +2,80 @@
   {{- $cfg := partial "config.html" . -}}
   {{- $isPost := in $cfg.sections .Section -}}
   {{- $rt := partial "reading-time.html" . -}}
+  {{- $empty := eq .WordCount 0 -}}
   {{- $tocPos := $cfg.tocPosition -}}
   {{- $tocOn := and $cfg.tocEnabled (ne $tocPos "none") (ne .Params.toc false) -}}
   {{- $hasToc := and $tocOn (in .TableOfContents "<a href") -}}
   {{- $author := .Params.author | default $cfg.profile.name -}}
   {{- if $isPost }}
+  {{- $no := 0 -}}
+  {{- $all := (where site.RegularPages "Section" "in" $cfg.sections).ByDate.Reverse -}}
+  {{- range $i, $p := $all -}}{{- if eq $p.RelPermalink $.RelPermalink -}}{{- $no = add $i 1 -}}{{- end -}}{{- end -}}
+  {{- $cat := false -}}
+  {{- range first 1 (.GetTerms "categories") -}}{{- $cat = . -}}{{- end -}}
+  {{- $updated := false -}}
+  {{- if and (not .Lastmod.IsZero) (gt (div (sub .Lastmod.Unix .Date.Unix) 3600) 24) -}}{{- $updated = true -}}{{- end -}}
   <div class="reading-progress" aria-hidden="true"><span id="progressBar"></span></div>
-  <section class="post-hero{{ if .Params.cover }} post-hero--img{{ end }}"{{ with .Params.cover }} style="background-image:url('{{ . | relURL }}')"{{ end }}>
+  <section class="post-hero">
     <div class="wrap wrap--article">
       <header>
-        {{- $cats := .GetTerms "categories" }}
-        <p class="hero-eyebrow">{{ range $i, $t := first 1 $cats }}{{ if $i }} · {{ end }}{{ $t.LinkTitle }}{{ end }}{{ if not $cats }}{{ i18n "post_label" }}{{ end }}</p>
+        <nav class="crumbs" aria-label="{{ i18n "breadcrumb" }}">
+          <a href="{{ site.Home.RelPermalink }}">{{ i18n "breadcrumb_home" }}</a>
+          <span class="sep" aria-hidden="true">/</span>
+          {{- with $cat }}<span aria-current="page">{{ .LinkTitle }}</span>{{ else }}<span aria-current="page">{{ i18n "post_label" }}</span>{{ end }}
+        </nav>
+        <p class="hero-eyebrow">
+          {{- if gt $no 0 }}<span class="hero-no">NO.{{ printf "%03d" $no }}</span><span class="dot" aria-hidden="true">·</span>{{ end -}}
+          {{- with $cat }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ else }}{{ i18n "post_label" }}{{ end -}}
+        </p>
         <h1>{{ .Title }}</h1>
         <div class="hero-meta">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time></span>
+          {{- if not $empty }}
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ i18n "min_read" (dict "Count" $rt) }}</span>
-          {{- with $author }}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>{{ . }}</span>{{ end }}
+          {{- end }}
+          {{- if $updated }}
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>{{ i18n "read_on" (dict "Date" (.Lastmod.Format "2006-01-02")) }}</span>
+          {{- end }}
         </div>
       </header>
+      {{- with .Params.cover }}
+      <figure class="hero-cover">
+        <img src="{{ . | relURL }}" alt="" width="1200" height="630" loading="eager" decoding="async">
+      </figure>
+      {{- end }}
     </div>
   </section>
   <div class="wrap wrap--article">
     <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ else }} post-layout--toc-right{{ end }}">
       <div>
+        {{- if $hasToc }}
+        <details class="toc-m">
+          <summary>
+            <span class="toc-m-label">{{ i18n "toc_nav" }}</span>
+            <span class="toc-m-count" aria-hidden="true">{{ i18n "toc_count" (dict "Count" (len .Fragments.Headings)) }}</span>
+            <span class="toc-m-icon" aria-hidden="true"></span>
+          </summary>
+          <nav class="toc-m-body" aria-label="{{ i18n "toc_nav" }}">{{ replace .TableOfContents `id="TableOfContents"` "" | safeHTML }}</nav>
+        </details>
+        {{- end }}
         <article class="article">
           <div class="author-row">
             <div class="who">
               {{- with $cfg.profile.avatarImage }}
-              <img class="avatar" src="{{ . }}" alt="" width="42" height="42" loading="lazy">
+              <img class="avatar" src="{{ . }}" alt="" width="40" height="40" loading="lazy" data-fallback="{{ $cfg.profile.avatar | default $cfg.brandMark }}">
               {{- else }}
-              <span class="avatar" aria-hidden="true">{{ $cfg.profile.avatar | default "🧑‍💻" }}</span>
+              <span class="avatar" aria-hidden="true">{{ $cfg.profile.avatar | default $cfg.brandMark }}</span>
               {{- end }}
               <div>
                 <div class="name">{{ $author | default site.Title }}</div>
-                <div class="meta">{{ i18n "published_on" (dict "Date" (.Date.Format "2006-01-02")) }}{{ with .Params.views }}<i>/</i>{{ i18n "read_count" (dict "Count" .) }}{{ end }}</div>
+                {{- if or $cfg.profile.role .Params.views }}
+                <div class="meta">
+                  {{- with $cfg.profile.role }}{{ . }}{{ end }}
+                  {{- if and $cfg.profile.role .Params.views }}<i aria-hidden="true">/</i>{{ end }}
+                  {{- with .Params.views }}{{ i18n "read_count" (dict "Count" .) }}{{ end }}
+                </div>
+                {{- end }}
               </div>
             </div>
             <div class="actions">
@@ -55,29 +95,38 @@
             </div>
           </div>
 
+          {{- if $empty }}
+          <div class="notice notice--todo" role="note">
+            <span class="notice__title">{{ i18n "content_pending" }}</span>
+            <div class="notice__body"><p>{{ i18n "content_pending_note" }}</p></div>
+          </div>
+          {{- else }}
           <div class="prose">{{ .Content }}</div>
+          {{- end }}
 
           {{- with .GetTerms "tags" }}
           <div class="post-tags" aria-label="{{ i18n "tags_label" }}">
             {{- range . }}
-            <a class="chip" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>
+            <a class="chip" href="{{ .RelPermalink }}"><span class="hash" aria-hidden="true">#</span>{{ .LinkTitle }}</a>
             {{- end }}
           </div>
           {{- end }}
 
+          {{ partial "related.html" . }}
+
           {{- if or .PrevInSection .NextInSection }}
           <nav class="prevnext" aria-label="{{ i18n "prev_next" }}">
             {{- with .PrevInSection }}
-            <a class="card" href="{{ .RelPermalink }}"><small>{{ i18n "prev_post" }}</small><strong>{{ .LinkTitle }}</strong></a>
-            {{- else }}<span></span>{{ end }}
+            <a class="prev" href="{{ .RelPermalink }}"><small>← {{ i18n "prev_post" }}</small><strong>{{ .LinkTitle }}</strong></a>
+            {{- else }}<span class="pn-empty" aria-hidden="true"></span>{{ end }}
             {{- with .NextInSection }}
-            <a class="card next" href="{{ .RelPermalink }}"><small>{{ i18n "next_post" }}</small><strong>{{ .LinkTitle }}</strong></a>
-            {{- end }}
+            <a class="next" href="{{ .RelPermalink }}"><small>{{ i18n "next_post" }} →</small><strong>{{ .LinkTitle }}</strong></a>
+            {{- else }}<span class="pn-empty" aria-hidden="true"></span>{{ end }}
           </nav>
           {{- end }}
 
           {{- if $cfg.commentsEnabled }}
-          <div class="card comment-slot" id="comments" role="status">{{ $cfg.commentsNote }}</div>
+          <div class="comment-slot" id="comments" role="note">{{ $cfg.commentsNote }}</div>
           {{- end }}
         </article>
       </div>
@@ -88,7 +137,7 @@
   <div class="wrap">
     <div class="page-head">
       <h1>{{ .Title }}</h1>
-      {{- with .Description }}<p>{{ . }}</p>{{ end }}
+      {{- with .Description }}<p class="page-desc">{{ . }}</p>{{ end }}
     </div>
     <article class="article article--page">
       <div class="prose">{{ .Content }}</div>

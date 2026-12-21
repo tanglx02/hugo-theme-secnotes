@@ -1,25 +1,35 @@
 {{ define "main" }}
   {{- $cfg := partial "config.html" . -}}
   {{- $sections := $cfg.sections -}}
-  {{- $posts := where site.RegularPages "Section" "in" $sections -}}
-  {{- $posts = $posts.ByDate.Reverse -}}
-  {{- $paginator := .Paginate $posts -}}
+  {{- $all := (where site.RegularPages "Section" "in" $sections).ByDate.Reverse -}}
+  {{- $featured := first 3 (where $all "Params.featured" true) -}}
+  {{- $latest := where $all "Params.featured" "ne" true -}}
+  {{- $paginator := .Paginate $latest -}}
+  {{- $no := 1 -}}
+  {{- if $cfg.homeBanner -}}
+    {{ partial "banner.html" . }}
+  {{- else -}}
+    <h1 class="sr-only">{{ site.Title }}</h1>
+  {{- end -}}
   <div class="wrap">
-    {{- if $cfg.homeBanner -}}
-      {{ partial "banner.html" . }}
-    {{- else -}}
-      <h1 class="sr-only">{{ site.Title }}</h1>
-    {{- end }}
+    {{ partial "index-bar.html" (dict "pages" $all) }}
     <div class="main">
       <div class="feed">
-        <div class="section-title">
-          <h2><span class="bar" aria-hidden="true"></span>{{ i18n "latest_posts" }}</h2>
-          {{- with site.GetPage (printf "/%s" (index $sections 0)) }}
-          <a class="more" href="{{ .RelPermalink }}">{{ i18n "more" }}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-          {{- end }}
-        </div>
-        {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h3") }}
-        {{ partial "pagination.html" (dict "pager" $paginator) }}
+        {{- if $featured }}
+        {{ partial "featured.html" (dict "pages" $featured "no" $no) }}
+        {{- $no = add $no 1 }}
+        {{- end }}
+        <section class="latest" aria-labelledby="latest-title">
+          <div class="sec-head">
+            <h2 class="sec-title" id="latest-title"><span class="sec-no" aria-hidden="true">{{ printf "%02d" $no }}</span>{{ i18n "latest_posts" }}</h2>
+            {{- with site.GetPage (printf "/%s" (index $sections 0)) }}
+            <a class="more" href="{{ .RelPermalink }}">{{ i18n "more" }} →</a>
+            {{- end }}
+          </div>
+          {{ partial "post-list.html" (dict "pages" $paginator.Pages "level" "h3") }}
+          {{ partial "pagination.html" (dict "pager" $paginator) }}
+        </section>
+        {{ partial "home-tags.html" (dict "pages" $all "count" $cfg.tagCount) }}
       </div>
       {{ partial "sidebar.html" . }}
     </div>

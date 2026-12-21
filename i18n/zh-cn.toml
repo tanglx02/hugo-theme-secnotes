@@ -18,13 +18,28 @@ other = "搜索关键词"
 other = "搜索文章标题、标签…"
 
 [search_hint]
-other = "输入关键词后按回车开始搜索。"
+other = "输入关键词即时搜索，空格分隔多个关键词 · Esc 关闭"
 
 [search_no_results]
 other = "没有匹配的文章"
 
 [search_error]
 other = "搜索索引不可用，请确认站点配置的 [outputs] 中 home 包含 \"JSON\"。"
+
+[search_count]
+other = "找到 {{ .Count }} 篇相关文章"
+
+[searching]
+other = "正在搜索…"
+
+[search_empty_for]
+other = "没有匹配「{{ .Query }}」的文章。试试更短的关键词。"
+
+[search_unavailable]
+other = "搜索暂时不可用，请稍后重试"
+
+[search_more]
+other = "仅显示前 8 条，共 {{ .Count }} 条"
 
 [close]
 other = "关闭"
@@ -50,6 +65,12 @@ other = "关闭导航菜单"
 [latest_posts]
 other = "最新文章"
 
+[featured]
+other = "精选"
+
+[featured_posts]
+other = "精选文章"
+
 [more]
 other = "更多"
 
@@ -63,7 +84,7 @@ other = "分类筛选"
 other = "还没有文章，去写第一篇吧。"
 
 [pinned]
-other = "TOP"
+other = "置顶"
 
 [author_info]
 other = "博主信息"
@@ -95,8 +116,14 @@ other = "目录"
 [toc_nav]
 other = "本文目录"
 
+[toc_count]
+other = "{{ .Count }} 节"
+
 [published_on]
 other = "发布于 {{ .Date }}"
+
+[read_on]
+other = "更新于 {{ .Date }}"
 
 [read_count]
 other = "{{ .Count }} 阅读"
@@ -128,14 +155,23 @@ other = "复制"
 [copy_code]
 other = "复制代码"
 
+[copy_short]
+other = "COPY"
+
 [copied]
 other = "已复制"
+
+[copied_short]
+other = "COPIED"
 
 [code_copied]
 other = "代码已复制"
 
 [link_copied]
 other = "链接已复制"
+
+[copy_section_link]
+other = "复制本节链接"
 
 [liked_msg]
 other = "已点赞"
@@ -155,14 +191,26 @@ other = "第 {{ .Current }} / {{ .Total }} 页"
 [pagination]
 other = "分页导航"
 
+[pagination_label]
+other = "分页导航：第 {{ .Current }} 页，共 {{ .Total }} 页"
+
 [posts_count]
 other = "共 {{ .Count }} 篇文章"
 
 [sorted_by_date]
-other = "按发布时间排序"
+other = "按发布日期倒序"
 
 [terms_count]
 other = "共 {{ .Count }} 项"
+
+[categories_summary]
+other = "{{ .Terms }} 个分类 · {{ .Posts }} 篇笔记"
+
+[tags_summary]
+other = "{{ .Terms }} 个标签 · {{ .Posts }} 篇笔记"
+
+[terms_sorted_by_date]
+other = "{{ .Count }} 篇 · 按发布日期倒序"
 
 [prev_post]
 other = "上一篇"
@@ -186,7 +234,7 @@ other = "页脚导航"
 other = "邮件"
 
 [not_found_heading]
-other = "页面走丢了"
+other = "页面未找到"
 
 [not_found_text]
 other = "你访问的页面不存在，或者已经被移动。"
@@ -201,7 +249,52 @@ other = "站点横幅"
 other = "复制失败，请手动复制"
 
 [category_empty]
-other = "还没有文章使用这个分类"
+other = "这个分类下暂时还没有文章"
+
+[category_empty_short]
+other = "暂无文章"
 
 [post_label]
 other = "文章"
+
+[content_pending]
+other = "本文内容待补充"
+
+[content_pending_short]
+other = "本文内容待补充（正文稍后整理）"
+
+[content_pending_note]
+other = "这篇笔记目前只有标题与分类，正文还没整理，稍后补充。"
+
+[related_posts]
+other = "相关文章"
+
+[all_categories_link]
+other = "全部 {{ .Count }} 类 →"
+
+[all_tags_link]
+other = "全部 {{ .Count }} 个标签 →"
+
+[about_me_link]
+other = "关于我 →"
+
+[breadcrumb]
+other = "面包屑"
+
+[breadcrumb_home]
+other = "首页"
+
+[uncategorized]
+other = "未分类"
+
+[index_bar]
+other = "分类索引"
+
+[index_item_label]
+other = "{{ .Name }}，{{ .Count }} 篇"
+
+[all_posts_link]
+other = "全部文章 →"
+
+[opens_new_window]
+other = "在新窗口打开"

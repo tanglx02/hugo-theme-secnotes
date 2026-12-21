@@ -1,0 +1,24 @@
+{{- /* 分类名 → 归一化母题映射（视觉规范 §6.4）
+     输入：分类名（原始或归一化，忽略大小写）；输出：{ key, no, code, name }
+     key: sec | lnx | dev | net | mod | tool | gen
+     匹配顺序 01→06；未命中走 gen 兜底。 */ -}}
+{{- $raw := printf "%v" (. | default "") -}}
+{{- $name := strings.TrimSpace $raw -}}
+{{- $s := lower $name -}}
+{{- $key := "gen" -}}
+{{- $no := "" -}}
+{{- $code := "GEN" -}}
+{{- if or (in $s "网络安全") (in $s "网安") (in $s "安全") (in $s "渗透") (in $s "ctf") (in $s "security") (in $s "sec") -}}
+  {{- $key = "sec" -}}{{- $no = "01" -}}{{- $code = "SEC" -}}
+{{- else if or (in $s "linux") (in $s "lnx") (in $s "系统") (in $s "ubuntu") (in $s "debian") -}}
+  {{- $key = "lnx" -}}{{- $no = "02" -}}{{- $code = "LNX" -}}
+{{- else if or (in $s "编程") (in $s "开发") (in $s "代码") (in $s "dev") (in $s "code") (in $s "python") (in $s "前端") -}}
+  {{- $key = "dev" -}}{{- $no = "03" -}}{{- $code = "DEV" -}}
+{{- else if or (in $s "网络运维") (in $s "网络") (in $s "运维") (in $s "net") (in $s "ops") -}}
+  {{- $key = "net" -}}{{- $no = "04" -}}{{- $code = "NET" -}}
+{{- else if or (in $s "折腾") (in $s "自建") (in $s "homelab") (in $s "mod") (in $s "tinker") (in $s "自托管") -}}
+  {{- $key = "mod" -}}{{- $no = "05" -}}{{- $code = "MOD" -}}
+{{- else if or (in $s "工具") (in $s "tools") (in $s "tool") (in $s "软件") -}}
+  {{- $key = "tool" -}}{{- $no = "06" -}}{{- $code = "TOOL" -}}
+{{- end -}}
+{{- return (dict "key" $key "no" $no "code" $code "name" $name) -}}
