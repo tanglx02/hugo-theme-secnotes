@@ -1,20 +1,31 @@
 {{- $p := .page -}}
-{{- $i := .index | default 0 -}}
 {{- $level := .level | default "h3" -}}
 {{- $cfg := partial "config.html" $p -}}
 {{- $rt := partial "reading-time.html" $p -}}
-{{- $style := $p.Params.cover_style | default (printf "c%d" (add (mod $i 4) 1)) -}}
-{{- $text := $p.Params.cover_text | default (printf "%02d" (add $i 1)) -}}
-{{- $cover := $p.Params.cover -}}
 {{- $author := $p.Params.author | default $cfg.profile.name -}}
-<article class="post">
-  <a class="thumb {{ $style }}" href="{{ $p.RelPermalink }}" aria-label="{{ $p.LinkTitle }}">
-    {{- if $cover -}}
-    <img src="{{ $cover | relURL }}" alt="" width="140" height="180" loading="lazy">
-    {{- else -}}
-    <span aria-hidden="true">{{ $text }}</span>
+{{- /* 缩略图：优先 cover；否则取正文第一张有效图片；都没有则整个不渲染（无图就不画） */ -}}
+{{- $cover := $p.Params.cover | default "" -}}
+{{- if not $cover -}}
+  {{- $matches := findRESubmatch `<img[^>]+src=["']([^"'>]+)["']` $p.Content 1 -}}
+  {{- range $matches -}}
+    {{- $src := index . 1 | strings.TrimSpace -}}
+    {{- if and $src (ne $src "#") (not (hasPrefix (lower $src) "javascript:")) (not (hasPrefix (lower $src) "data:")) -}}
+      {{- $cover = $src -}}
+      {{- break -}}
     {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $cover -}}
+  {{- if not (or (hasPrefix $cover "http://") (hasPrefix $cover "https://") (hasPrefix $cover "//") (hasPrefix $cover "/")) -}}
+    {{- $cover = $cover | relURL -}}
+  {{- end -}}
+{{- end -}}
+<article class="post">
+  {{- with $cover }}
+  <a class="thumb" href="{{ $p.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ . }}" alt="" width="140" height="180" loading="lazy" decoding="async">
   </a>
+  {{- end }}
   <div class="body">
     <div class="top">
       {{- if eq $level "h2" }}

@@ -145,7 +145,7 @@ my-blog/
 | --- | --- | --- | --- |
 | Hugo 内置项 | `hugo.toml` **顶层** | Hugo 官方 | `baseURL`、`title`、`theme`、`[outputs]`、`[taxonomies]`、`[menus]` |
 | 主题参数 | `hugo.toml` 的 **`[params]`** 下 | 本主题 | `params.profile.bio`、`params.home.title`、`params.search.enabled` |
-| 文章字段 | 每个 `.md` 顶部的 Front Matter | Hugo + 本主题 | `title`、`date`、`tags`、`pinned`、`cover_text` |
+| 文章字段 | 每个 `.md` 顶部的 Front Matter | Hugo + 本主题 | `title`、`date`、`tags`、`pinned`、`cover` |
 
 口诀：**顶层是 Hugo 的，`[params]` 下是主题的，`.md` 顶部是文章的。**
 
@@ -528,10 +528,10 @@ likes: 6                 # 点赞数初始值
 comment_count: 1         # 评论数展示值
 pinned: true             # true：列表项显示红色 TOP 徽章
 
-# ---- 封面：cover 留空时用渐变占位图 ----
-cover: ""                # 可选：封面/头图地址（如 /images/cover.jpg 或 https://…）
-cover_text: "0x01"       # cover 留空时缩略图上的短文字
-cover_style: "c1"        # 渐变配色 c1–c5（缺省按列表顺序轮换 c1–c4）
+# ---- 封面 / 缩略图：留空时自动用正文第一张图片；正文也没图就不显示缩略图 ----
+cover: ""                # 可选：手动指定封面/头图地址（如 /images/cover.jpg 或 https://…）
+cover_text: "0x01"       # 已废弃（旧版无图渐变占位文字，现不再渲染）
+cover_style: "c1"        # 已废弃（旧版渐变配色，现不再渲染）
 
 # ---- 目录 ----
 toc: true                # false 关闭本页右侧目录（文章页自动居中加宽）
@@ -564,9 +564,9 @@ draft: false
 | `tags` | string[] | — | 对应 `tags` taxonomy；文章页底部显示标签行 |
 | `views` / `likes` / `comment_count` | int | 不显示 | 纯 Front Matter 展示值；缺省整项省略（不显示 0） |
 | `pinned` | bool | `false` | `true` 显示 `TOP` 徽章 |
-| `cover` | string | 空 | 封面 / 头图图片地址；留空用渐变占位 |
-| `cover_text` | string | `01`、`02`… | 占位缩略图文字 |
-| `cover_style` | string | 按列表序号轮换 | `c1`–`c5` |
+| `cover` | string | 正文第一张图片 | 手动指定封面 / 缩略图；不填时自动取正文第一张有效图片（忽略 `src="#"` 等占位），正文无图则不显示缩略图 |
+| `cover_text` | string | — | 已废弃：旧版渐变占位缩略图文字，不再生效 |
+| `cover_style` | string | — | 已废弃：旧版渐变占位缩略图配色，不再生效 |
 | `toc` | bool | `true` | `false` 关闭本页目录 |
 
 ## 内容组织与菜单
@@ -612,7 +612,7 @@ draft: false
 2. 写正文，把 `draft` 保持 `true`；本地 `hugo server -D` 边看边改。
 3. 写完把 `draft` 改 `false`，本地 `hugo server` 再确认一次。
 4. 提交并推送；部署平台构建 `hugo --gc --minify`。
-5. 想在列表里看到摘要：填 `description`；想用渐变封面：填 `cover_text` 与 `cover_style`；想用图片封面：填 `cover`。
+5. 想在列表里看到摘要：填 `description`；缩略图默认自动取正文第一张图片（也可用 `cover` 手动指定），正文没有图片时不显示缩略图。
 
 ## 设计系统
 
@@ -785,9 +785,9 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 在 `[params.home]` 里写 `bannerImages`（图片直链数组，或带 `title` / `subtitle` / `eyebrow` / `alt` 的表），再用 `bannerInterval = "day" | "week" | "month"` 指定切换周期（默认 `week`）。切换在**访问者本地时间**的每天 0 点 / 每周一 / 每月 1 号发生，由页面内联脚本按日期取模完成，不需要重建站点；留空 `bannerImages` 时仍显示内置 SVG 插画。图片加载失败会自动隐藏该图（保留渐变底与文字）。
 
-**Q：图片封面 `cover` 怎么填？**
+**Q：列表缩略图 / 图片封面怎么来的？**
 
-填站内绝对路径（把图片放 `static/images/cover.jpg`，写 `cover: "/images/cover.jpg"`）或完整 `https://` 地址。不填则用 `cover_text` + `cover_style` 的渐变占位图。
+按顺序取：Front Matter 的 `cover` → 正文里第一张有效图片（`![](...)` 或 `<img>`，自动跳过 `src="#"` 等占位）→ 都没有则**不显示缩略图**，文章直接占满整行。封面可填站内绝对路径（把图片放 `static/images/cover.jpg`，写 `cover: "/images/cover.jpg"`）或完整 `https://` 地址。旧版的渐变数字占位图（`cover_text` + `cover_style`）已移除。
 
 **Q：`views`、`likes`、`comment_count` 会自动统计吗？**
 

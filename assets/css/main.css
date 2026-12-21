@@ -133,20 +133,11 @@ html[data-theme="dark"] .banner .banner-art{filter:brightness(.9) saturate(.95)}
 .post:hover{background:var(--surface-2)}
 .post:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
 .thumb{
-  position:relative;flex:none;width:140px;height:180px;border-radius:12px;overflow:hidden;
-  background:var(--grad);display:grid;place-items:center;box-shadow:var(--shadow-sm);
-  transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease;
+  position:relative;flex:none;width:140px;height:180px;border-radius:8px;overflow:hidden;
+  background:var(--surface-3);transition:transform .4s cubic-bezier(.22,1,.36,1);
 }
-.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 28% 18%, rgba(255,255,255,.28), transparent 58%);pointer-events:none}
-.thumb span{position:relative;z-index:1;color:#fff;font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:.04em;opacity:.94}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.post:hover .thumb{transform:scale(1.035);box-shadow:var(--shadow-lg)}
-.thumb.c1{background:linear-gradient(135deg,#6C5CE7,#4A8CFF)}
-.thumb.c2{background:linear-gradient(135deg,#2563EB,#3B82F6)}
-.thumb.c3{background:linear-gradient(135deg,#FF7EB6,#FFC93C)}
-.thumb.c3 span{color:#111827;opacity:.84}
-.thumb.c4{background:linear-gradient(135deg,#047857,#2563EB)}
-.thumb.c5{background:linear-gradient(135deg,#B45309,#BE185D)}
+.post:hover .thumb{transform:scale(1.025)}
 .post .body{flex:1;min-width:0;display:flex;flex-direction:column}
 .ptitle{font-size:18px;line-height:1.45;font-weight:600;letter-spacing:-.005em;transition:color .2s}
 .ptitle a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
@@ -439,8 +430,7 @@ html[data-theme="dark"] .notice--success{--notice-bg:rgba(4,120,87,.18);--notice
   .banner-eyebrow{display:none}
   .banner-sub{font-size:12.5px}
   .post{padding:18px 14px;gap:12px}
-  .thumb{width:100px;height:120px;border-radius:10px}
-  .thumb span{font-size:18px}
+  .thumb{width:100px;height:120px;border-radius:6px}
   .ptitle{font-size:16px}
   .excerpt{display:none}
   .wrap{padding:0 16px}
