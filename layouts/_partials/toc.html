@@ -4,7 +4,6 @@
 <aside class="side toc" aria-label="{{ i18n "sidebar" }}">
   {{- if $cfg.sidebarProfile }}
   <section class="card profile-card" aria-label="{{ i18n "author_info" }}">
-    <div class="profile-cover" aria-hidden="true"></div>
     <div class="profile">
       {{- with $cfg.profile.avatarImage }}
       <img class="big" src="{{ . }}" alt="" width="76" height="76" loading="lazy">

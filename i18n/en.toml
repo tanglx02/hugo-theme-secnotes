@@ -74,11 +74,8 @@ other = "Posts"
 [profile_categories]
 other = "Categories"
 
-[profile_visits]
-other = "Visits"
-
-[profile_tags]
-other = "Tags"
+[category_directory]
+other = "Categories"
 
 [sidebar]
 other = "Sidebar"

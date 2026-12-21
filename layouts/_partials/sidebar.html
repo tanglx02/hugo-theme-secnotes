@@ -5,7 +5,6 @@
 <aside class="side" aria-label="{{ i18n "sidebar" }}">
   {{- if $cfg.sidebarProfile }}
   <section class="card profile-card" aria-label="{{ i18n "author_info" }}">
-    <div class="profile-cover" aria-hidden="true"></div>
     <div class="profile">
       {{- with $cfg.profile.avatarImage }}
       <img class="big" src="{{ . }}" alt="" width="76" height="76" loading="lazy">
@@ -17,11 +16,6 @@
       <div class="stats">
         <div><b>{{ len $posts }}</b><span>{{ i18n "profile_posts" }}</span></div>
         <div><b>{{ len $cats }}</b><span>{{ i18n "profile_categories" }}</span></div>
-        {{- with $cfg.profile.visits }}
-        <div><b>{{ . }}</b><span>{{ i18n "profile_visits" }}</span></div>
-        {{- else }}
-        <div><b>{{ len $tags }}</b><span>{{ i18n "profile_tags" }}</span></div>
-        {{- end }}
       </div>
       {{- if or $cfg.profile.github $cfg.profile.email (site.Home.OutputFormats.Get "rss") }}
       <div class="socials">
@@ -37,6 +31,17 @@
       </div>
       {{- end }}
     </div>
+  </section>
+  {{- end }}
+
+  {{- if and $cfg.sidebarCategories $cats }}
+  <section class="card widget" aria-label="{{ i18n "category_directory" }}">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>{{ i18n "category_directory" }}</h2>
+    <ul class="cat-list">
+      {{- range sort $cats "count" "desc" }}
+      <li><a href="{{ .href }}"><span>{{ .title }}</span><span class="cat-count">{{ .count }}</span></a></li>
+      {{- end }}
+    </ul>
   </section>
   {{- end }}
 

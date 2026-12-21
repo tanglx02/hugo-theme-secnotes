@@ -3,7 +3,7 @@
 [![Hugo](https://img.shields.io/badge/Hugo-%E2%89%A5%200.158.0-FF4088?logo=hugo&logoColor=white)](https://gohugo.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-一款清爽的 **Halo 风格** Hugo 博客主题：顶部横幅插画 + 左图右文文章列表 + 侧栏个人卡 / 热门文章 / 标签云，带明暗双主题、客户端搜索与阅读体验细节。
+一款清爽的 **Halo 风格** Hugo 博客主题：顶部横幅插画 + 左图右文文章列表 + 侧栏个人卡 / 分类目录 / 热门文章 / 标签云，带明暗双主题、客户端搜索与阅读体验细节。
 
 > 设计灵感来自 Halo 官网与默认主题 Earth 的排版语言，视觉在原创原型 `13-halo-pro` 上定稿；主题内所有插画、图标均为原创内联 SVG，无第三方字体与 CDN 依赖。
 
@@ -78,9 +78,9 @@
 
 ## 特性
 
-1. **首页**：横幅（默认原创内联 SVG 插画；也可在 `params.home.bannerImages` 填多张图片直链，按天 / 周 / 月自动轮换）+「最新文章」筛选 chips + 左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
+1. **首页**：横幅（默认原创内联 SVG 插画；也可在 `params.home.bannerImages` 填多张图片直链，按天 / 周 / 月自动轮换）+「最新文章」左图右文单列文章列表 + 分页 + 侧栏（个人卡 / 分类目录 / 热门文章 / 标签云）。横幅可用 `params.home.banner = false` 关闭。
 2. **文章页**：1400px 宽容器 + 简洁的标题区（分类徽章 / 标题 / 日期 · 阅读时长 · 作者，跟随明暗主题；仅配置 `cover` 图时才叠加图片蒙层与白字）、阅读进度条、宽幅正文卡片（1440 视口约 1048px）、侧栏作者卡 + 粘性目录卡（标题「本文目录」+ 阅读进度百分比，随滚动高亮）、斜体感标签行、上一篇 / 下一篇、评论占位；`params.toc.position` 可选 `left` / `right` / `none`。
-3. **列表页 / 分类与标签**：`/posts/`（或 `content/posts/_index.md` 的标题）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式。
+3. **列表页 / 分类与标签**：`/posts/`（保留分类筛选 chips）、`/categories/`、`/categories/<term>/`、`/tags/`、`/tags/<term>/` 共用一套列表样式；首页的分类筛选改为侧栏「分类目录」卡片（分类名 + 文章数）。
 4. **明暗双主题**：右上角太阳 / 月亮按钮切换；首次访问跟随系统偏好（`params.appearance.colorScheme` 可改为固定 `light` / `dark`）；选择写入 `localStorage` 的 `theme` 键。
 5. **客户端搜索**：`/` 键或顶栏搜索按钮打开；读取构建期生成的 `/index.json`，按标题 / 摘要 / 标签 / 分类做包含匹配；空结果与索引不可用都有文案提示。**需要 `[outputs] home` 包含 `JSON`**（见配置）。
 6. **阅读体验**：按正文字符数估算阅读时长（默认 400 字/分钟，可配）；长文自动生成目录（`h2`/`h3`，位置可用 `params.toc.position` 设为 `left` / `right` / `none`，也可在单页用 `toc: false` 关闭）；代码块带语言标签与复制按钮；`/` 快捷键唤起搜索；移动端导航抽屉支持 Esc 关闭；回到顶部。
@@ -358,7 +358,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 
-# ********** 分类 / 标签：主题的筛选 chips、侧栏标签云、标签页依赖 **********
+# ********** 分类 / 标签：侧栏分类目录、/posts/ 筛选 chips、标签云、标签页依赖 **********
 [taxonomies]
   category = "categories"
   tag = "tags"
@@ -392,7 +392,6 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
     bio = "白天写代码，晚上写报告，偶尔打 CTF。"   # 缺省不显示简介
     avatar = "🧑‍💻"                   # 无图片时的字符 / emoji 头像；也可直接填图片地址
     avatarImage = ""                 # 可选：头像图片直链 / 站内路径（优先于 avatar；必须写在 [params.profile] 下）
-    visits = "9.6k"                  # 可选：手动填的访问数；留空（默认）则第三格显示标签数
     github = "https://github.com/tanglx02"   # 可选：社交按钮；留空不显示
     email = "tanglx@aliyun.com"              # 可选：邮件按钮；留空不显示
 
@@ -404,6 +403,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
   # ---------- 侧栏开关（params.sidebar） ----------
   [params.sidebar]
     profile = true                   # false 隐藏个人卡
+    categories = true                # false 隐藏侧栏「分类目录」
     hotPosts = true                  # false 隐藏热门文章
     hotCount = 5                     # 热门文章条数，超出 1–12 会被截到边界
     tags = true                      # false 隐藏标签云
@@ -478,7 +478,7 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 | `params.home.bannerInterval` | string | `week` | 只接受 `day` / `week` / `month`（兼容 daily / weekly / monthly），其它值回退 `week` |
 | `params.categories.defaults` | string[] | 空 | 分类页占位展示的默认分类；未命中真实分类时显示为不可点击的 0 篇 chip |
 | `params.profile.avatar` / `avatarImage` | string | emoji 兜底 | 都可填图片地址（`https://`、`//`、`/` 开头）；`avatarImage` 优先，`avatar` 填了地址也会当图片用 |
-| `params.profile.visits` | string | 空 | 空时个人卡第三格显示标签数 |
+| `params.sidebar.categories` | bool | `true` | `false` 时首页侧栏不显示「分类目录」卡片 |
 | `params.sidebar.hotCount` | int | `5` | 小于 1 取 1，大于 12 取 12（非法字符串会导致构建报错，请填数字） |
 | `params.sidebar.tagCount` | int | `12` | 小于 1 取 1，大于 30 取 30 |
 | `params.search.enabled` | bool | `true` | 缺 `[outputs] home JSON` 时搜索弹层提示索引不可用 |
@@ -747,7 +747,7 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 构建后确认 `public/index.json` 存在。浏览器控制台（F12 → Network）里看 `/index.json` 是否 200。
 
-**Q：分类筛选 chips、标签云、/categories/ 页面不出现？**
+**Q：分类目录、分类筛选 chips、标签云、/categories/ 页面不出现？**
 
 缺少 `[taxonomies]` 配置或文章没有 `categories` / `tags`。确认 `hugo.toml` 包含：
 
@@ -817,6 +817,13 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.4.6（2026-12-21）
+
+- 首页把分类筛选 chips 移到侧栏，改为「分类目录」卡片（分类名 + 文章数，按文章数从多到少排序）；首页正文区不再显示筛选条。新增 `params.sidebar.categories` 开关（默认 `true`），`/posts/` 列表页仍保留筛选 chips。
+- 移除个人卡的「访问」统计：纯静态站点无法获得真实访问量，不再支持手填 `params.profile.visits`；统计只保留「文章 / 分类」两项。
+- 侧栏作者卡（首页与文章页）去掉头像上方的点阵色带与负边距叠压，头像直接干净地居中放在卡片顶部，并补上 1px 细环避免白底上边缘发虚。
+- 同步更新 exampleSite 配置、README 与截图。
 
 ### v1.4.5（2026-12-18）
 

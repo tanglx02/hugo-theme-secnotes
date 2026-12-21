@@ -16,6 +16,8 @@
 {{- if isset $sidebar "profile" -}}{{- $sidebarProfile = index $sidebar "profile" -}}{{- end -}}
 {{- $sidebarHot := true -}}
 {{- if isset $sidebar "hotposts" -}}{{- $sidebarHot = index $sidebar "hotposts" -}}{{- end -}}
+{{- $sidebarCategories := true -}}
+{{- if isset $sidebar "categories" -}}{{- $sidebarCategories = index $sidebar "categories" -}}{{- end -}}
 {{- $sidebarTags := true -}}
 {{- if isset $sidebar "tags" -}}{{- $sidebarTags = index $sidebar "tags" -}}{{- end -}}
 {{- /* 首页横幅：banner 可为布尔开关，也可直接写图片地址数组（等价于 bannerImages） */ -}}
@@ -115,7 +117,6 @@
   "bio" (index $profileRaw "bio")
   "avatar" $avatarStr
   "avatarImage" $avatarImageStr
-  "visits" (index $profileRaw "visits")
   "github" (index $profileRaw "github")
   "email" (index $profileRaw "email")
 -}}
@@ -152,6 +153,7 @@
   "brandMark" $mark
   "searchEnabled" $searchEnabled
   "sidebarProfile" $sidebarProfile
+  "sidebarCategories" $sidebarCategories
   "sidebarHot" $sidebarHot
   "sidebarTags" $sidebarTags
   "hotCount" $hotCount

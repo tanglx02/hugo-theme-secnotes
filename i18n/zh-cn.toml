@@ -74,11 +74,8 @@ other = "文章"
 [profile_categories]
 other = "分类"
 
-[profile_visits]
-other = "访问"
-
-[profile_tags]
-other = "标签"
+[category_directory]
+other = "分类目录"
 
 [sidebar]
 other = "侧栏"
