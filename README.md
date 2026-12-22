@@ -924,6 +924,11 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 
 ## 更新日志
 
+### v1.9.0（2026-12-22）
+
+- 新增移动端目录：≤1023px（原侧栏目录隐藏的断点）时，在正文前渲染可折叠的「本文目录」卡片（`layouts/_partials/toc-mobile.html`，复用 Hugo `.TableOfContents` 生成与桌面侧栏同款的嵌套列表，样式类似 Markdown TOC）。默认展开、点标题收起，点目录条目跳转后自动收起；长目录在卡片内独立滚动（`max-height:min(55vh,420px)`）。桌面端不显示该卡片，仍使用侧栏目录；`params.toc.enabled = false` 或 `position = "none"` 时两处目录一并关闭。
+- 目录滚动高亮适配双目录：滚动监听改为「一个标题 id 对应多个目录链接」，移动端目录与桌面侧栏目录同步高亮当前章节。
+
 ### v1.8.0（2026-12-22）
 
 - 横幅轮播新增 `weekday` 模式：`bannerInterval = "weekday"` 时按星期几固定换图（周一→周日各一张）。图片归属自动从**文件名识别**（`mon` / `tue` / `wed` / `thu` / `fri` / `sat` / `sun`，如 `xxx_mon-xxx.webp`），也可在表里写 `day = "mon"` 显式指定；当天没配图则退回按天轮换。切换按访问者本地日期。

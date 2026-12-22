@@ -1,0 +1,11 @@
+{{- /* 移动端目录：正文前的折叠目录（≤1023px 显示，桌面端只保留侧栏目录）；默认展开，点标题可收起 */ -}}
+{{- $toc := .TableOfContents -}}
+{{- if in $toc "<a href" -}}
+<details class="toc-mobile" open aria-label="{{ i18n "toc_nav" }}">
+  <summary>
+    <span class="toc-mobile-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>{{ i18n "toc_nav" }}</span>
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="toc-body">{{ $toc }}</div>
+</details>
+{{- end -}}

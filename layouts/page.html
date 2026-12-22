@@ -59,6 +59,8 @@
             </div>
           </div>
 
+          {{- if $hasToc }}{{ partial "toc-mobile.html" . }}{{ end }}
+
           <div class="prose">{{ .Content }}</div>
 
           {{- with .GetTerms "tags" }}
@@ -109,6 +111,7 @@
     <div class="post-layout{{ if not $hasToc }} post-layout--single{{ else if eq $tocPos "left" }} post-layout--toc-left{{ else }} post-layout--toc-right{{ end }}">
       <div>
         <article class="article">
+          {{- if $hasToc }}{{ partial "toc-mobile.html" . }}{{ end }}
           <div class="prose">{{ .Content }}</div>
         </article>
       </div>

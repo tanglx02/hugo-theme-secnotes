@@ -301,7 +301,17 @@
     var map = {};
     tocLinks.forEach(function (a) {
       var raw = a.getAttribute('href').slice(1);
-      try { map[decodeURIComponent(raw)] = a; } catch (e) { map[raw] = a; }
+      var key;
+      try { key = decodeURIComponent(raw); } catch (e) { key = raw; }
+      if (!map[key]) map[key] = [];
+      map[key].push(a);
+    });
+    // 移动端目录：点条目跳转后自动收起，避免挡住正文
+    document.querySelectorAll('.toc-mobile .toc-body a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var d = a.closest('details');
+        if (d) d.open = false;
+      });
     });
     var targets = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     var tocTick = false;
@@ -319,8 +329,8 @@
       }
       tocLinks.forEach(function (l) { l.classList.remove('active'); l.removeAttribute('aria-current'); });
       if (current) {
-        var link = map[current.id];
-        if (link) { link.classList.add('active'); link.setAttribute('aria-current', 'location'); }
+        var links = map[current.id] || [];
+        links.forEach(function (link) { link.classList.add('active'); link.setAttribute('aria-current', 'location'); });
       }
     }
     function onTocScroll() {
