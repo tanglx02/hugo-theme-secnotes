@@ -22,7 +22,6 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
 
 [params]
   description = "把每一次攻防，写成可复用的笔记。一名安全工程师的技术笔记。"
-  brandMark = "S"                    # 顶栏 / 页脚的方形 Logo 文字
   contentSections = ["posts"]        # 首页与列表页要聚合的文章 section
 
   # ---------- 首页横幅 ----------
@@ -32,12 +31,15 @@ locale = "zh-CN"                     # 单语言站点也建议设置，<html la
     title = "把每一次攻防，写成可复用的笔记"
     subtitle = "一名安全工程师的技术笔记 · CTF / 内网渗透 / 应急响应"
     # 多图轮播（可选）：填 bannerImages 后就不再显示内置 SVG 插画，而是按周期在这几张图之间切换。
-    # 每项可以是图片直链字符串，也可以是 { url, title, subtitle, eyebrow, alt } 表（文案缺省用上面全局值）。
-    # bannerInterval 可选 "day"（每天）/ "week"（每周一，默认）/ "month"（每月 1 号）。
-    # bannerInterval = "week"
+    # 每项可以是图片直链字符串，也可以是 { url, title, subtitle, eyebrow, alt, day } 表（文案缺省用上面全局值）。
+    # bannerInterval 可选 "weekday"（按星期几固定换图）/ "day"（每天）/ "week"（每周一，默认）/ "month"（每月 1 号）。
+    # weekday 模式从文件名自动识别 mon/tue/wed/thu/fri/sat/sun，或表里写 day = "mon" 显式指定。
+    # 图片加载失败自动换 bannerFallback 兜底图（放 static/ 下随仓库发布）。
+    # bannerInterval = "weekday"
+    # bannerFallback = "/images/banner-fallback.webp"
     # bannerImages = [
-    #   "https://picture.tanglx.cn/web/2026/banner-01.webp",
-    #   { url = "https://picture.tanglx.cn/web/2026/banner-02.webp", title = "第二张的标题", subtitle = "第二张的副标题", eyebrow = "SECNOTES · 第二期" },
+    #   "https://example.com/banner-01_mon.webp",
+    #   { url = "https://example.com/banner-02.webp", title = "第二张的标题", subtitle = "第二张的副标题", eyebrow = "SECNOTES · 第二期", day = "tue" },
     # ]
 
   # ---------- 侧栏个人卡 ----------

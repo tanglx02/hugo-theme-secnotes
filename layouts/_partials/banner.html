@@ -4,24 +4,36 @@
 {{- $title := $home.title | default site.Title -}}
 {{- $subtitle := $home.subtitle | default site.Params.description -}}
 {{- $slides := $cfg.bannerSlides -}}
+{{- $fallback := $cfg.bannerFallback | default "/images/banner-fallback.webp" -}}
 {{- if $slides -}}
   {{- /* 服务端先按构建时间算一个初始下标，内联脚本随后按访问者本地日期校正（同一套算法，UTC 日号） */ -}}
   {{- $n := len $slides -}}
   {{- $now := now -}}
   {{- $dayNum := div (time.AsTime (printf "%sT00:00:00Z" ($now.Format "2006-01-02"))).Unix 86400 -}}
-  {{- $key := 0 -}}
-  {{- if eq $cfg.bannerInterval "day" -}}
-    {{- $key = $dayNum -}}
-  {{- else if eq $cfg.bannerInterval "month" -}}
-    {{- $key = add (mul $now.Year 12) (sub (int ($now.Format "1")) 1) -}}
+  {{- $idx := 0 -}}
+  {{- if eq $cfg.bannerInterval "weekday" -}}
+    {{- /* 按星期几固定换图：0=周一…6=周日；当天没配图则退回按天轮换 */ -}}
+    {{- $todayIso := mod (add (int $now.Weekday) 6) 7 -}}
+    {{- $idx = -1 -}}
+    {{- range $i, $s := $slides -}}
+      {{- if and (eq $idx -1) (eq (int $s.day) $todayIso) -}}{{- $idx = $i -}}{{- end -}}
+    {{- end -}}
+    {{- if lt $idx 0 -}}{{- $idx = mod $dayNum $n -}}{{- end -}}
   {{- else -}}
-    {{- $key = div (add $dayNum 3) 7 -}}
+    {{- $key := 0 -}}
+    {{- if eq $cfg.bannerInterval "day" -}}
+      {{- $key = $dayNum -}}
+    {{- else if eq $cfg.bannerInterval "month" -}}
+      {{- $key = add (mul $now.Year 12) (sub (int ($now.Format "1")) 1) -}}
+    {{- else -}}
+      {{- $key = div (add $dayNum 3) 7 -}}
+    {{- end -}}
+    {{- $idx = mod $key $n -}}
   {{- end -}}
-  {{- $idx := mod $key $n -}}
 <section class="banner banner--slides" data-interval="{{ $cfg.bannerInterval }}" aria-label="{{ i18n "site_banner" }}">
   {{- range $i, $s := $slides }}
-  <div class="banner-slide{{ if eq $i $idx }} is-active{{ end }}"{{ if ne $i $idx }} aria-hidden="true"{{ end }}>
-    <img class="banner-art" src="{{ $s.url }}" alt="{{ $s.alt }}" width="1600" height="300"{{ if eq $i $idx }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async" onerror="this.style.display='none'">
+  <div class="banner-slide{{ if eq $i $idx }} is-active{{ end }}" data-day="{{ $s.day }}"{{ if ne $i $idx }} aria-hidden="true"{{ end }}>
+    <img class="banner-art" src="{{ $s.url }}" alt="{{ $s.alt }}" width="1600" height="300"{{ if eq $i $idx }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb='1';this.src='{{ $fallback }}'}">
     <div class="banner-scrim" aria-hidden="true"></div>
     <div class="banner-copy">
       <p class="banner-eyebrow">{{ $s.eyebrow | default $eyebrow }}</p>
@@ -40,11 +52,22 @@
   var now = new Date();
   var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
   var mode = el.getAttribute('data-interval');
-  var key;
-  if (mode === 'day') key = dayNum;
-  else if (mode === 'month') key = now.getFullYear() * 12 + now.getMonth();
-  else key = Math.floor((dayNum + 3) / 7);
-  var idx = ((key % slides.length) + slides.length) % slides.length;
+  var idx;
+  if (mode === 'weekday') {
+    /* 按访客本地星期几取图：0=周一…6=周日；当天没配图退回按天轮换 */
+    var iso = (now.getDay() + 6) % 7;
+    idx = -1;
+    for (var j = 0; j < slides.length; j++) {
+      if (parseInt(slides[j].getAttribute('data-day'), 10) === iso) { idx = j; break; }
+    }
+    if (idx < 0) idx = ((dayNum % slides.length) + slides.length) % slides.length;
+  } else {
+    var key;
+    if (mode === 'day') key = dayNum;
+    else if (mode === 'month') key = now.getFullYear() * 12 + now.getMonth();
+    else key = Math.floor((dayNum + 3) / 7);
+    idx = ((key % slides.length) + slides.length) % slides.length;
+  }
   for (var i = 0; i < slides.length; i++) {
     var on = i === idx;
     if (slides[i].classList.contains('is-active') === on) continue;

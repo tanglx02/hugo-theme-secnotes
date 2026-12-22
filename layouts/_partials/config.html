@@ -31,7 +31,10 @@
   {{- if $bannerIsList -}}{{- $homeBanner = true -}}{{- else -}}{{- $homeBanner = $bannerRaw -}}{{- end -}}
 {{- end -}}
 
-{{- /* 横幅轮播图片：支持字符串直链或 { url, title, subtitle, eyebrow, alt } 表；留空则用内置 SVG 插画 */ -}}
+{{- /* 横幅轮播图片：支持字符串直链或 { url, title, subtitle, eyebrow, alt, day } 表；留空则用内置 SVG 插画
+       day 可显式指定该图属于星期几（mon/tue/wed/thu/fri/sat/sun 或 monday…sunday），
+       不写则自动从文件名识别（如 xxx_mon-xxx.webp）；0=周一 … 6=周日，-1=未识别 */ -}}
+{{- $dayMap := dict "mon" 0 "tue" 1 "wed" 2 "thu" 3 "fri" 4 "sat" 5 "sun" 6 "monday" 0 "tuesday" 1 "wednesday" 2 "thursday" 3 "friday" 4 "saturday" 5 "sunday" 6 -}}
 {{- $rawImages := index $homeRaw "bannerimages" -}}
 {{- if not $rawImages -}}{{- $rawImages = index $params "bannerimages" -}}{{- end -}}
 {{- if and (not $rawImages) $bannerIsList -}}{{- $rawImages = $bannerRaw -}}{{- end -}}
@@ -57,20 +60,42 @@
     {{- end -}}
     {{- $url = strings.TrimSpace $url -}}
     {{- if $url -}}
-      {{- $bannerSlides = $bannerSlides | append (dict "url" $url "title" $sTitle "subtitle" $sSubtitle "eyebrow" $sEyebrow "alt" $sAlt) -}}
+      {{- /* 星期归属：显式 day 优先，否则从文件名识别 mon/tue/…；仍无则 -1 */ -}}
+      {{- $day := -1 -}}
+      {{- if reflect.IsMap $item -}}
+        {{- with index $item "day" -}}
+          {{- $d := lower (strings.TrimSpace (printf "%v" .)) -}}
+          {{- if isset $dayMap $d -}}{{- $day = index $dayMap $d -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if lt $day 0 -}}
+        {{- $tokens := findRE `(?i)[-_](mon|tue|wed|thu|fri|sat|sun)[-_]` $url -}}
+        {{- with $tokens -}}
+          {{- $tok := replaceRE `[-_]` "" (lower (index . 0)) -}}
+          {{- if isset $dayMap $tok -}}{{- $day = index $dayMap $tok -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $bannerSlides = $bannerSlides | append (dict "url" $url "title" $sTitle "subtitle" $sSubtitle "eyebrow" $sEyebrow "alt" $sAlt "day" $day) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- if gt (len $bannerSlides) 12 -}}{{- $bannerSlides = first 12 $bannerSlides -}}{{- end -}}
 
-{{- /* 横幅切换周期：day | week | month（默认 week；非法值回退 week） */ -}}
+{{- /* 横幅切换周期：weekday（按星期几固定换图，默认）| day | week | month；非法值回退 week */ -}}
 {{- $bannerInterval := "week" -}}
 {{- with index $homeRaw "bannerinterval" -}}
   {{- $bi := lower (strings.TrimSpace (printf "%v" .)) -}}
-  {{- if in (slice "day" "daily" "1d" "everyday") $bi -}}{{- $bannerInterval = "day" -}}
+  {{- if in (slice "weekday" "dayofweek" "dow") $bi -}}{{- $bannerInterval = "weekday" -}}
+  {{- else if in (slice "day" "daily" "1d" "everyday") $bi -}}{{- $bannerInterval = "day" -}}
   {{- else if in (slice "month" "monthly" "30d") $bi -}}{{- $bannerInterval = "month" -}}
   {{- else if in (slice "week" "weekly" "7d") $bi -}}{{- $bannerInterval = "week" -}}
   {{- end -}}
+{{- end -}}
+{{- /* 横幅兜底图：图床图片加载失败时自动换用此站内图（放 static/ 下）；单图模式不涉及 */ -}}
+{{- $bannerFallback := "/images/banner-fallback.webp" -}}
+{{- with index $homeRaw "bannerfallback" -}}
+  {{- $bf := strings.TrimSpace (printf "%v" .) -}}
+  {{- if $bf -}}{{- $bannerFallback = $bf -}}{{- end -}}
 {{- end -}}
 {{- $tocEnabled := true -}}
 {{- if isset $toc "enabled" -}}{{- $tocEnabled = index $toc "enabled" -}}{{- end -}}
@@ -275,6 +300,7 @@
   "homeBanner" $homeBanner
   "bannerSlides" $bannerSlides
   "bannerInterval" $bannerInterval
+  "bannerFallback" $bannerFallback
   "defaultCategories" $defaultCategories
   "tocEnabled" $tocEnabled
   "tocPosition" $tocPosition

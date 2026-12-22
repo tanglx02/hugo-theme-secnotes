@@ -75,8 +75,7 @@ img{max-width:100%;height:auto}
 html[data-theme="dark"] .site-header{background:rgba(14,20,36,.82)}
 .navbar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:24px}
 .nav-left{display:flex;align-items:center;height:100%;min-width:0}
-.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--text);flex:none}
-.brand-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--grad);color:#fff;font-size:14px;font-weight:700;line-height:1;box-shadow:0 4px 12px -3px rgba(108,92,231,.5)}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--text);flex:none}
 .main-nav{display:flex;align-items:center;gap:26px;margin-left:28px}
 .main-nav a{position:relative;font-size:14px;font-weight:500;color:var(--muted);transition:color .2s;padding:4px 0}
 .main-nav a:hover{color:var(--text)}
@@ -386,17 +385,18 @@ html[data-theme="dark"] .twikoo .tk-action-link{color:var(--accent)}
 }
 
 /* 文章侧栏：作者卡 + 目录卡整体粘性，限高后独立滚动 */
-.toc{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 112px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}
-.toc .profile-card{padding:0;overflow:hidden}
+.toc{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 112px);overscroll-behavior:contain}
+.toc .profile-card{padding:0;overflow:hidden;flex:0 0 auto}
 .toc .profile{padding:20px 14px 16px}
 .toc .profile .big{width:60px;height:60px;margin-top:0;font-size:26px}
 .toc .profile h2{font-size:17px;margin-top:8px}
 .toc .profile p{font-size:12.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .toc .profile .socials{margin-top:10px}
-.toc .widget{padding:14px 10px 12px 12px}
-.toc h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px;letter-spacing:0;color:var(--text)}
+.toc .widget{padding:14px 10px 12px 12px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.toc h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px;letter-spacing:0;color:var(--text);flex:none}
 .toc .toc-title{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .toc-pct{flex:none;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}
 .toc-body ul{list-style:none;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:1px;margin:0;padding:0}
 .toc-body ul ul{border-left:0;padding-left:10px;margin-top:1px}
 .toc-body a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.45;color:var(--muted);padding:6px 9px;margin-left:-1px;border-left:2px solid transparent;transition:color .2s,background .2s,border-color .2s;overflow-wrap:anywhere}
@@ -421,7 +421,6 @@ html[data-theme="dark"] .twikoo .tk-action-link{color:var(--accent)}
 .footer{border-top:1px solid var(--border);background:var(--surface)}
 .footer .row{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:26px 0 28px;font-size:13px;color:var(--muted)}
 .footer .left{display:flex;align-items:center;justify-content:center;gap:10px}
-.footer .left .brand-mark{width:24px;height:24px;border-radius:7px;font-size:12px}
 .footer .links{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
 .footer .links a{transition:color .2s}
 .footer .links a:hover{color:var(--accent)}

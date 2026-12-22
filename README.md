@@ -375,7 +375,6 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 
 [params]
   description = "把每一次攻防，写成可复用的笔记。"   # 站点描述；横幅副标题缺省值、meta description 兜底
-  brandMark = "S"                    # 顶栏 / 页脚方形 Logo 文字（缺省取站点标题首字）
   contentSections = ["posts"]        # 首页与列表聚合的 section；也可写成单个字符串 "posts"
 
   # ---------- 首页横幅（params.home） ----------
@@ -385,11 +384,15 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
     title = "把每一次攻防，写成可复用的笔记"  # H1（缺省为站点标题）
     subtitle = "一名安全工程师的技术笔记 · CTF / 内网渗透 / 应急响应"  # 缺省为 params.description
     # 多图轮播（可选）：填了 bannerImages 就替代上面的内置 SVG 插画；留空则继续用 SVG。
-    # 每项可写图片直链字符串，或 { url, title, subtitle, eyebrow, alt } 表（没写的文案用上面的全局值）。
-    bannerInterval = "week"          # day（每天 0 点）| week（每周一，默认）| month（每月 1 号）
+    # 每项可写图片直链字符串，或 { url, title, subtitle, eyebrow, alt, day } 表（没写的文案用上面的全局值）。
+    # 图片放图床（不占仓库体积）；加载失败自动换 bannerFallback 指定的兜底图。
+    # weekday 模式按星期几固定换图：从文件名自动识别 mon/tue/wed/thu/fri/sat/sun，
+    # 也可在表里写 day = "mon" 显式指定；当天没配图则按天轮换兜底。
+    bannerInterval = "weekday"       # weekday（按星期几）| day（每天轮换）| week（每周一，默认）| month（每月 1 号）
+    bannerFallback = "/images/banner-fallback.webp"  # 兜底图（放 static/ 下）：轮播图加载失败时自动替换
     bannerImages = [
-      "https://picture.tanglx.cn/web/2026/banner-01.webp",
-      { url = "https://picture.tanglx.cn/web/2026/banner-02.webp", title = "第二张的标题", subtitle = "第二张的副标题", eyebrow = "SECNOTES · 第二期", alt = "横幅图说明" },
+      "https://example.com/banner-01_mon.webp",      # 文件名带 _mon- 自动归为周一
+      { url = "https://example.com/banner-02.webp", title = "第二张的标题", subtitle = "第二张的副标题", eyebrow = "SECNOTES · 第二期", alt = "横幅图说明", day = "tue" },
     ]
 
   # ---------- 侧栏个人卡（params.profile） ----------
@@ -526,12 +529,12 @@ locale = "zh-CN"                     # <html lang> 与日期本地化用；带�
 
 | 参数 | 类型 | 默认 | 非法 / 空值行为 |
 | --- | --- | --- | --- |
-| `params.brandMark` | string | 站点标题首字 | 空串回退站点标题首字 |
 | `params.contentSections` | string[] | `["posts"]` | 写成单个字符串会当作只含这一项的数组 |
 | `params.home.banner` | bool / string[] | `true` | 也可直接写图片直链数组（等价于 `bannerImages`）；非布尔非数组按 true 处理 |
 | `params.home.title` 等 | string | 站点标题 / 站点描述 | 空串回退默认值 |
-| `params.home.bannerImages` | string[] / table[] | 空（用内置 SVG） | 每项可写图片直链，或 `{ url, title, subtitle, eyebrow, alt }` 表；最多取前 12 张，无效项忽略 |
-| `params.home.bannerInterval` | string | `week` | 只接受 `day` / `week` / `month`（兼容 daily / weekly / monthly），其它值回退 `week` |
+| `params.home.bannerImages` | string[] / table[] | 空（用内置 SVG） | 每项可写图片直链，或 `{ url, title, subtitle, eyebrow, alt, day }` 表；最多取前 12 张，无效项忽略 |
+| `params.home.bannerInterval` | string | `week` | `weekday`（按星期几固定换图）/ `day` / `week` / `month`（兼容 daily / weekly / monthly），其它值回退 `week` |
+| `params.home.bannerFallback` | string | `/images/banner-fallback.webp` | 轮播图加载失败时自动替换的兜底图（建议放 `static/` 随仓库发布）；兜底图也失败才隐藏该图 |
 | `params.categories.defaults` | string[] | 空 | 分类页占位展示的默认分类；未命中真实分类时显示为不可点击的 0 篇 chip |
 | `params.profile.avatar` / `avatarImage` | string | emoji 兜底 | 都可填图片地址（`https://`、`//`、`/` 开头）；`avatarImage` 优先，`avatar` 填了地址也会当图片用 |
 | `params.sidebar.categories` | bool | `true` | `false` 时首页侧栏不显示「分类目录」卡片 |
@@ -851,7 +854,7 @@ Hugo 版本太老。升级到 ≥ 0.158.0 再看 `hugo version`。
 
 **Q：首页横幅怎么换成自己的图 / 怎么多图轮播？**
 
-在 `[params.home]` 里写 `bannerImages`（图片直链数组，或带 `title` / `subtitle` / `eyebrow` / `alt` 的表），再用 `bannerInterval = "day" | "week" | "month"` 指定切换周期（默认 `week`）。切换在**访问者本地时间**的每天 0 点 / 每周一 / 每月 1 号发生，由页面内联脚本按日期取模完成，不需要重建站点；留空 `bannerImages` 时仍显示内置 SVG 插画。图片加载失败会自动隐藏该图（保留渐变底与文字）。
+在 `[params.home]` 里写 `bannerImages`（图片直链数组，或带 `title` / `subtitle` / `eyebrow` / `alt` / `day` 的表），再用 `bannerInterval = "weekday" | "day" | "week" | "month"` 指定切换方式（默认 `week`）。`weekday` 按星期几固定换图（文件名带 `mon`/`tue`/…/`sun` 自动识别，或表里 `day = "mon"` 显式指定）；`day` / `week` / `month` 按周期轮换，在**访问者本地时间**的每天 0 点 / 每周一 / 每月 1 号发生，由页面内联脚本按日期取模完成，不需要重建站点；留空 `bannerImages` 时仍显示内置 SVG 插画。图片加载失败自动换 `bannerFallback` 兜底图（默认 `/images/banner-fallback.webp`，建议放 `static/` 随仓库发布），兜底图也失败才隐藏该图（保留渐变底与文字）。
 
 **Q：怎么关闭列表缩略图？**
 
@@ -920,6 +923,13 @@ Favicon：把图标放进站点 `static/`（如 `static/images/favicon.png`）�
 **版本回归**：主题在 `v0.172.3` 与 `v0.158.0`（最低声明版本）下均实际执行过 `hugo build --source exampleSite --themesDir ../.. --gc --minify`，退出码 0。
 
 ## 更新日志
+
+### v1.8.0（2026-12-22）
+
+- 横幅轮播新增 `weekday` 模式：`bannerInterval = "weekday"` 时按星期几固定换图（周一→周日各一张）。图片归属自动从**文件名识别**（`mon` / `tue` / `wed` / `thu` / `fri` / `sat` / `sun`，如 `xxx_mon-xxx.webp`），也可在表里写 `day = "mon"` 显式指定；当天没配图则退回按天轮换。切换按访问者本地日期。
+- 新增横幅兜底图：`params.home.bannerFallback`（默认 `/images/banner-fallback.webp`）。轮播图（尤其图床直链）加载失败时自动替换为兜底图，兜底图也失败才隐藏该图——图床挂掉页面不再开天窗。
+- 修复：文章页目录过长时把侧栏头像卡挤没的问题。头像卡改为不参与压缩，目录列表在自己框内滚动，标题行固定。
+- 移除顶栏 / 页脚的方形 Logo 字块（`params.brandMark` 配置一并移除），站点标题字号由 17px 调至 20px 保持视觉平衡。
 
 ### v1.7.0（2026-12-21）
 
